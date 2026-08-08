@@ -16,13 +16,39 @@ final class UsageViewModel {
     private(set) var errorMessage: String?
     var isShowingLogin = false
 
+    var pollingIntervalMinutes: Double {
+        didSet {
+            guard pollingIntervalMinutes != oldValue else { return }
+            UserDefaults.standard.set(pollingIntervalMinutes, forKey: Self.pollingIntervalKey)
+            startPolling()
+        }
+    }
+
     let claudeWebSession = ClaudeWebSession()
     private let usageService: ClaudeUsageService
+    private let notificationService = NotificationService()
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "UsageViewModel")
+
+    private static let pollingIntervalKey = "pollingIntervalMinutes"
+    // Task.cancel() is safe to call from any context; deinit itself is never
+    // actor-isolated, so this property can't be MainActor-isolated either.
+    private nonisolated(unsafe) var pollingTask: Task<Void, Never>?
+    private var lastNotifiedSessionThreshold = 0
+    private var lastNotifiedWeeklyThreshold = 0
 
     init() {
         usageService = ClaudeUsageService(session: claudeWebSession)
-        Task { await restoreSession() }
+        let storedInterval = UserDefaults.standard.double(forKey: Self.pollingIntervalKey)
+        pollingIntervalMinutes = storedInterval > 0 ? storedInterval : 5
+        Task {
+            await restoreSession()
+            await notificationService.requestAuthorizationIfNeeded()
+        }
+        startPolling()
+    }
+
+    deinit {
+        pollingTask?.cancel()
     }
 
     private func restoreSession() async {
@@ -57,8 +83,10 @@ final class UsageViewModel {
 
     func fetchUsage() async {
         do {
-            snapshot = try await usageService.fetchUsage()
+            let newSnapshot = try await usageService.fetchUsage()
+            snapshot = newSnapshot
             errorMessage = nil
+            await notifyIfThresholdCrossed(newSnapshot)
         } catch UsageServiceError.notAuthenticated {
             connectionState = .notConnected
             snapshot = nil
@@ -74,5 +102,61 @@ final class UsageViewModel {
         connectionState = .notConnected
         snapshot = nil
         errorMessage = nil
+        lastNotifiedSessionThreshold = 0
+        lastNotifiedWeeklyThreshold = 0
+    }
+
+    private func startPolling() {
+        pollingTask?.cancel()
+        let intervalSeconds = pollingIntervalMinutes * 60
+        pollingTask = Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(intervalSeconds))
+                if Task.isCancelled { return }
+                guard let self else { return }
+                if self.connectionState == .connected {
+                    await self.fetchUsage()
+                }
+            }
+        }
+    }
+
+    private func notifyIfThresholdCrossed(_ snapshot: UsageSnapshot) async {
+        if let percent = snapshot.sessionPercent {
+            lastNotifiedSessionThreshold = await notifyIfNeeded(
+                percent: percent,
+                lastThreshold: lastNotifiedSessionThreshold,
+                title: "Claude — 5h limit",
+                resetsAt: snapshot.sessionResetsAt
+            )
+        }
+        if let percent = snapshot.weeklyPercent {
+            lastNotifiedWeeklyThreshold = await notifyIfNeeded(
+                percent: percent,
+                lastThreshold: lastNotifiedWeeklyThreshold,
+                title: "Claude — týdenní limit",
+                resetsAt: snapshot.weeklyResetsAt
+            )
+        }
+    }
+
+    private func notifyIfNeeded(
+        percent: Int,
+        lastThreshold: Int,
+        title: String,
+        resetsAt: Date?
+    ) async -> Int {
+        let threshold = (percent / 20) * 20
+        guard threshold > lastThreshold, threshold > 0 else {
+            return threshold
+        }
+        await notificationService.send(title: title, body: "\(percent) % využito\(resetSuffix(resetsAt))")
+        return threshold
+    }
+
+    private func resetSuffix(_ date: Date?) -> String {
+        guard let date else { return "" }
+        let formatter = RelativeDateTimeFormatter()
+        return ", reset " + formatter.localizedString(for: date, relativeTo: Date())
     }
 }
