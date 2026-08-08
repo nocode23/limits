@@ -34,6 +34,7 @@ targets:
       path: Limits/Limits.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
 
   LimitsTests:
     type: bundle.unit-test

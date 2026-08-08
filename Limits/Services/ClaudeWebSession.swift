@@ -1,0 +1,141 @@
+import Foundation
+import WebKit
+import os
+
+enum ClaudeWebSessionError: Error {
+    case invalidResult
+}
+
+/// Owns a single, persistent WKWebView backed by the default (on-disk) website
+/// data store, so claude.ai's own session survives app relaunches exactly the
+/// way it would in a real browser — no separate cookie storage of our own.
+///
+/// All authenticated requests are executed as `fetch()` calls inside this web
+/// view's own JS context rather than a separate URLSession: claude.ai rejects
+/// requests that merely carry copied cookie values (session validation ties to
+/// more than the cookie itself), but accepts requests made from the real
+/// browser engine that established the session.
+@MainActor
+final class ClaudeWebSession: NSObject {
+    let webView: WKWebView
+
+    private let logger = Logger(subsystem: "com.nocode23.Limits", category: "ClaudeWebSession")
+    private var navigationContinuation: CheckedContinuation<Void, Never>?
+    private var loginObservation: NSKeyValueObservation?
+
+    override init() {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .default()
+        webView = WKWebView(frame: .zero, configuration: configuration)
+        super.init()
+        webView.navigationDelegate = self
+    }
+
+    var isOnLoginPage: Bool {
+        webView.url?.path.hasPrefix("/login") ?? true
+    }
+
+    func hasStoredCookies() async -> Bool {
+        let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
+        return cookies.contains { $0.domain.contains("claude.ai") }
+    }
+
+    /// Loads a claude.ai path and waits for the navigation to settle.
+    /// If the account isn't authenticated, claude.ai itself redirects to /login.
+    func load(path: String) async {
+        guard let url = URL(string: "https://claude.ai\(path)") else { return }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            navigationContinuation = continuation
+            webView.load(URLRequest(url: url))
+        }
+    }
+
+    /// claude.ai is a single-page app: after a successful login it routes
+    /// client-side (History API), which never fires a `didFinish` navigation.
+    /// Observing `url` via KVO catches that transition too.
+    func waitUntilAuthenticated() async {
+        if !isOnLoginPage { return }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            var didResume = false
+            // WKWebView only ever mutates its own properties on the main thread,
+            // so it's safe to assert isolation here rather than hop through a Task.
+            loginObservation = webView.observe(\.url, options: [.new]) { [weak self] webView, _ in
+                MainActor.assumeIsolated {
+                    guard let self, !didResume else { return }
+                    let path = webView.url?.path ?? ""
+                    guard !path.hasPrefix("/login") else { return }
+                    didResume = true
+                    self.loginObservation = nil
+                    continuation.resume()
+                }
+            }
+        }
+    }
+
+    func fetchJSON(urlString: String) async throws -> (status: Int, data: Data) {
+        // `evaluateJavaScript` never awaits a returned Promise — it hands back
+        // the Promise object itself, which fails to bridge ("unsupported type").
+        // `callAsyncJavaScript` is the API actually designed to await async JS.
+        let functionBody = try makeFetchFunctionBody(urlString: urlString)
+        let result = try await webView.callAsyncJavaScript(functionBody, contentWorld: .page)
+        guard let jsonString = result as? String, let envelopeData = jsonString.data(using: .utf8) else {
+            throw ClaudeWebSessionError.invalidResult
+        }
+        let envelope = try JSONDecoder().decode(FetchEnvelope.self, from: envelopeData)
+        guard let bodyData = envelope.body.data(using: .utf8) else {
+            throw ClaudeWebSessionError.invalidResult
+        }
+        return (envelope.status, bodyData)
+    }
+
+    func disconnect() async {
+        let dataStore = webView.configuration.websiteDataStore
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        let records = await dataStore.dataRecords(ofTypes: types)
+        let claudeRecords = records.filter { $0.displayName.contains("claude.ai") }
+        await dataStore.removeData(ofTypes: types, for: claudeRecords)
+        logger.info("Cleared \(claudeRecords.count, privacy: .public) claude.ai website data records")
+    }
+
+    /// JSON-encodes the URL before splicing it into the script so server-supplied
+    /// strings (e.g. an organization id) can never break out of the JS string literal.
+    /// Returns the *body* of an async function, for use with `callAsyncJavaScript`.
+    private func makeFetchFunctionBody(urlString: String) throws -> String {
+        let encoded = try JSONSerialization.data(withJSONObject: [urlString])
+        guard let arrayLiteral = String(data: encoded, encoding: .utf8) else {
+            throw ClaudeWebSessionError.invalidResult
+        }
+        var urlLiteral = arrayLiteral
+        urlLiteral.removeFirst()
+        urlLiteral.removeLast()
+        return """
+        const response = await fetch(\(urlLiteral), { credentials: 'include' });
+        const text = await response.text();
+        return JSON.stringify({ status: response.status, body: text });
+        """
+    }
+
+    private struct FetchEnvelope: Decodable {
+        let status: Int
+        let body: String
+    }
+}
+
+extension ClaudeWebSession: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        navigationContinuation?.resume()
+        navigationContinuation = nil
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        logger.error("Navigation failed: \(error.localizedDescription, privacy: .public)")
+        navigationContinuation?.resume()
+        navigationContinuation = nil
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        logger.error("Provisional navigation failed: \(error.localizedDescription, privacy: .public)")
+        navigationContinuation?.resume()
+        navigationContinuation = nil
+    }
+}

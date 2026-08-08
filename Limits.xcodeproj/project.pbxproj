@@ -7,10 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		046C5038544122A4BA3D48DA /* UsageSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3101CE16DBCBCED397D430 /* UsageSnapshot.swift */; };
 		5F2803BD726F6D73799E168C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 78D7D9217CA0D61E091E89EA /* Localizable.xcstrings */; };
+		5FBFB6EC38FCD1B3185EE586 /* ClaudeWebSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25E018BA99299C757E7CD21 /* ClaudeWebSession.swift */; };
+		603F562FB06C8A3E35A109BD /* ClaudeWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DBB1AF93628594FAC1FFC4 /* ClaudeWebView.swift */; };
 		63620857DBC5C231C5EBD3E0 /* LimitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA293F26CF196C4D6E6FB333 /* LimitsTests.swift */; };
+		69891576998EE06479686BE1 /* UsageViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4ABD02FE798826D657DE07B /* UsageViewModel.swift */; };
+		7687940AEAE72A0EBE6FC9F9 /* ISO8601.swift in Sources */ = {isa = PBXBuildFile; fileRef = B42E2419FFFA182D49D91C76 /* ISO8601.swift */; };
 		76FE37BD383D01DE16EFC059 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623987166D4C04DB7249D58E /* ContentView.swift */; };
+		AAC84129860486AC9F3B11D3 /* ClaudeUsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9F8D185FC185CCA24D668C1 /* ClaudeUsageService.swift */; };
 		BC07207B691EE607AE505DDB /* LimitsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B0DCBFA9A2069E0C68E6E4 /* LimitsApp.swift */; };
+		F5F68E8E3535000EC93A5190 /* UsageResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99A42D22629CFA6A23D8A60C /* UsageResponse.swift */; };
 		F608A6B57B9F9EF7134D3148 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AF7B105F164FCE4BBFA39DD2 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -25,16 +32,23 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		12DBB1AF93628594FAC1FFC4 /* ClaudeWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeWebView.swift; sourceTree = "<group>"; };
 		4282B959AEBAE449D54B1473 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		623987166D4C04DB7249D58E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		78D7D9217CA0D61E091E89EA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		90C4BE02C92CD07064B07927 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		99A42D22629CFA6A23D8A60C /* UsageResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageResponse.swift; sourceTree = "<group>"; };
 		9CD1482F33F1FCD823FCB69D /* LimitsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LimitsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A12459EF89AAA02B06A5B723 /* Limits.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Limits.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7B0DCBFA9A2069E0C68E6E4 /* LimitsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitsApp.swift; sourceTree = "<group>"; };
 		AA293F26CF196C4D6E6FB333 /* LimitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitsTests.swift; sourceTree = "<group>"; };
 		AF7B105F164FCE4BBFA39DD2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B42E2419FFFA182D49D91C76 /* ISO8601.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISO8601.swift; sourceTree = "<group>"; };
+		B9F8D185FC185CCA24D668C1 /* ClaudeUsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeUsageService.swift; sourceTree = "<group>"; };
+		DA3101CE16DBCBCED397D430 /* UsageSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageSnapshot.swift; sourceTree = "<group>"; };
 		E1489601D65B6936F7D6B1DE /* Limits.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Limits.entitlements; sourceTree = "<group>"; };
+		E25E018BA99299C757E7CD21 /* ClaudeWebSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeWebSession.swift; sourceTree = "<group>"; };
+		F4ABD02FE798826D657DE07B /* UsageViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -58,6 +72,7 @@
 		A25CAFA86A8AE85ACB00028C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				12DBB1AF93628594FAC1FFC4 /* ClaudeWebView.swift */,
 				623987166D4C04DB7249D58E /* ContentView.swift */,
 			);
 			path = Views;
@@ -67,6 +82,8 @@
 			isa = PBXGroup;
 			children = (
 				4282B959AEBAE449D54B1473 /* .gitkeep */,
+				B9F8D185FC185CCA24D668C1 /* ClaudeUsageService.swift */,
+				E25E018BA99299C757E7CD21 /* ClaudeWebSession.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -96,6 +113,10 @@
 			isa = PBXGroup;
 			children = (
 				90C4BE02C92CD07064B07927 /* .gitkeep */,
+				B42E2419FFFA182D49D91C76 /* ISO8601.swift */,
+				99A42D22629CFA6A23D8A60C /* UsageResponse.swift */,
+				DA3101CE16DBCBCED397D430 /* UsageSnapshot.swift */,
+				F4ABD02FE798826D657DE07B /* UsageViewModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -219,8 +240,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAC84129860486AC9F3B11D3 /* ClaudeUsageService.swift in Sources */,
+				5FBFB6EC38FCD1B3185EE586 /* ClaudeWebSession.swift in Sources */,
+				603F562FB06C8A3E35A109BD /* ClaudeWebView.swift in Sources */,
 				76FE37BD383D01DE16EFC059 /* ContentView.swift in Sources */,
+				7687940AEAE72A0EBE6FC9F9 /* ISO8601.swift in Sources */,
 				BC07207B691EE607AE505DDB /* LimitsApp.swift in Sources */,
+				F5F68E8E3535000EC93A5190 /* UsageResponse.swift in Sources */,
+				046C5038544122A4BA3D48DA /* UsageSnapshot.swift in Sources */,
+				69891576998EE06479686BE1 /* UsageViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
