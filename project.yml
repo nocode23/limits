@@ -1,0 +1,62 @@
+name: Limits
+
+options:
+  bundleIdPrefix: com.nocode23
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: targeted
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Limits:
+    type: application
+    platform: macOS
+    sources:
+      - path: Limits
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nocode23.Limits
+        PRODUCT_NAME: Limits
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSPrincipalClass: NSApplication
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    entitlements:
+      path: Limits/Limits.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+
+  LimitsTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: LimitsTests
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Limits.app/Contents/MacOS/Limits"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: Limits
+
+schemes:
+  Limits:
+    build:
+      targets:
+        Limits: all
+        LimitsTests: [test]
+    test:
+      targets:
+        - LimitsTests
+    run:
+      config: Debug
