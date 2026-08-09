@@ -88,7 +88,16 @@ struct ClaudeAccountSection: View {
     private var loginSheetBinding: Binding<Bool> {
         Binding(
             get: { viewModel.isShowingLogin },
-            set: { viewModel.isShowingLogin = $0 }
+            set: { isShowingLogin in
+                // Escape / the sheet's own close control bypass the Cancel
+                // button, so this is the only place that sees every dismissal
+                // — without it, a pending connectTask and its KVO wait linger.
+                if !isShowingLogin {
+                    viewModel.cancelConnecting()
+                } else {
+                    viewModel.isShowingLogin = true
+                }
+            }
         )
     }
 }

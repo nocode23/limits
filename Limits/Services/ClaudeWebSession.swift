@@ -4,6 +4,7 @@ import os
 
 enum ClaudeWebSessionError: Error {
     case invalidResult
+    case timeout
 }
 
 /// Owns a single, persistent WKWebView backed by the default (on-disk) website
@@ -20,9 +21,12 @@ final class ClaudeWebSession: NSObject {
     let webView: WKWebView
 
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "ClaudeWebSession")
-    private var navigationContinuation: CheckedContinuation<Void, Never>?
+    private var navigationContinuation: CheckedContinuation<Bool, Never>?
     private var loginObservation: NSKeyValueObservation?
     private var loginContinuation: CheckedContinuation<Void, Never>?
+
+    private static let navigationTimeout: Duration = .seconds(20)
+    private static let fetchTimeout: Duration = .seconds(20)
 
     override init() {
         let configuration = WKWebViewConfiguration()
@@ -47,20 +51,37 @@ final class ClaudeWebSession: NSObject {
 
     /// Loads a claude.ai path and waits for the navigation to settle.
     /// If the account isn't authenticated, claude.ai itself redirects to /login.
-    func load(path: String) async {
-        guard let url = URL(string: "https://claude.ai\(path)") else { return }
+    /// Returns `false` if the navigation doesn't settle within the timeout
+    /// (e.g. DNS or WebKit is stuck) rather than waiting forever.
+    @discardableResult
+    func load(path: String) async -> Bool {
+        guard let url = URL(string: "https://claude.ai\(path)") else { return false }
         // A second overlapping call would otherwise silently overwrite the
         // continuation below, leaving the first caller's Task hung forever.
         resumeStaleNavigationWait()
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+        let didFinish = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             navigationContinuation = continuation
             webView.load(URLRequest(url: url))
+            scheduleNavigationTimeout()
         }
+        if !didFinish {
+            logger.error("Navigation timed out")
+        }
+        return didFinish
     }
 
     private func resumeStaleNavigationWait() {
-        navigationContinuation?.resume()
+        navigationContinuation?.resume(returning: true)
         navigationContinuation = nil
+    }
+
+    private func scheduleNavigationTimeout() {
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.navigationTimeout)
+            guard let self, let continuation = self.navigationContinuation else { return }
+            self.navigationContinuation = nil
+            continuation.resume(returning: false)
+        }
     }
 
     /// Unblocks any `load(path:)` / `waitUntilAuthenticated()` currently
@@ -69,7 +90,7 @@ final class ClaudeWebSession: NSObject {
     /// `await` returns — this only makes the suspension end, it does not by
     /// itself mean authentication succeeded.
     func cancelPendingWaits() {
-        navigationContinuation?.resume()
+        navigationContinuation?.resume(returning: false)
         navigationContinuation = nil
         loginObservation = nil
         loginContinuation?.resume()
@@ -109,8 +130,8 @@ final class ClaudeWebSession: NSObject {
         // the Promise object itself, which fails to bridge ("unsupported type").
         // `callAsyncJavaScript` is the API actually designed to await async JS.
         let functionBody = try makeFetchFunctionBody(urlString: urlString)
-        let result = try await webView.callAsyncJavaScript(functionBody, contentWorld: .page)
-        guard let jsonString = result as? String, let envelopeData = jsonString.data(using: .utf8) else {
+        let jsonString = try await fetchJSONString(functionBody: functionBody)
+        guard let envelopeData = jsonString.data(using: .utf8) else {
             throw ClaudeWebSessionError.invalidResult
         }
         let envelope = try JSONDecoder().decode(FetchEnvelope.self, from: envelopeData)
@@ -118,6 +139,39 @@ final class ClaudeWebSession: NSObject {
             throw ClaudeWebSessionError.invalidResult
         }
         return (envelope.status, bodyData)
+    }
+
+    /// Races the JS fetch against a timeout. `callAsyncJavaScript` isn't
+    /// itself cancellable, so a timed-out call keeps running in the
+    /// background — harmless, since `didRespond` makes it a no-op once the
+    /// continuation has already been resumed.
+    private func fetchJSONString(functionBody: String) async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+            var didRespond = false
+            Task {
+                do {
+                    let value = try await webView.callAsyncJavaScript(functionBody, contentWorld: .page)
+                    guard !didRespond else { return }
+                    didRespond = true
+                    if let string = value as? String {
+                        continuation.resume(returning: string)
+                    } else {
+                        continuation.resume(throwing: ClaudeWebSessionError.invalidResult)
+                    }
+                } catch {
+                    guard !didRespond else { return }
+                    didRespond = true
+                    continuation.resume(throwing: error)
+                }
+            }
+            Task {
+                try? await Task.sleep(for: Self.fetchTimeout)
+                guard !didRespond else { return }
+                didRespond = true
+                logger.error("Usage fetch timed out")
+                continuation.resume(throwing: ClaudeWebSessionError.timeout)
+            }
+        }
     }
 
     func disconnect() async {
@@ -139,7 +193,7 @@ final class ClaudeWebSession: NSObject {
 
     private func loadBlank() async {
         resumeStaleNavigationWait()
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+        _ = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             navigationContinuation = continuation
             webView.loadHTMLString("", baseURL: nil)
         }
@@ -171,19 +225,19 @@ final class ClaudeWebSession: NSObject {
 
 extension ClaudeWebSession: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        navigationContinuation?.resume()
+        navigationContinuation?.resume(returning: true)
         navigationContinuation = nil
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         logger.error("Navigation failed: \(error.localizedDescription, privacy: .public)")
-        navigationContinuation?.resume()
+        navigationContinuation?.resume(returning: true)
         navigationContinuation = nil
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         logger.error("Provisional navigation failed: \(error.localizedDescription, privacy: .public)")
-        navigationContinuation?.resume()
+        navigationContinuation?.resume(returning: true)
         navigationContinuation = nil
     }
 }

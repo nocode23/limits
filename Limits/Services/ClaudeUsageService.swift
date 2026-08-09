@@ -51,8 +51,7 @@ final class ClaudeUsageService {
     private func fetchDecoded<T: Decodable>(urlString: String) async throws -> T {
         let (status, data) = try await session.fetchJSON(urlString: urlString)
         if status == 401 || status == 403 {
-            let preview = String(data: data.prefix(300), encoding: .utf8) ?? "<non-utf8 body>"
-            logger.error("Auth failed with status \(status, privacy: .public): \(preview, privacy: .public)")
+            logger.error("Auth failed with status \(status, privacy: .public)")
             throw UsageServiceError.notAuthenticated
         }
         guard (200...299).contains(status) else {

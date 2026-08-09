@@ -18,8 +18,13 @@ final class ChatGPTViewModel {
 
     private nonisolated(unsafe) var pollingTask: Task<Void, Never>?
     private var connectTask: Task<Void, Never>?
+    private var fetchTask: Task<Void, Never>?
     private var lastNotifiedPrimaryThreshold = 0
     private var lastNotifiedSecondaryThreshold = 0
+    // The very first fetch after launch/restore only establishes a baseline —
+    // otherwise relaunching the app while already past a threshold would
+    // re-notify every time, even though nothing was actually just crossed.
+    private var isRestoringSession = false
 
     init(settings: AppSettings) {
         self.settings = settings
@@ -40,19 +45,30 @@ final class ChatGPTViewModel {
             connectionState = .notConnected
             return
         }
-        await chatGPTWebSession.load(path: "/")
+        guard await chatGPTWebSession.load(path: "/") else {
+            connectionState = .notConnected
+            errorMessage = "Couldn't reach chatgpt.com. Check your connection and try again."
+            return
+        }
         guard !chatGPTWebSession.isOnLoginPage else {
             connectionState = .notConnected
             return
         }
         connectionState = .connected
+        isRestoringSession = true
         await fetchUsage()
+        isRestoringSession = false
     }
 
     func startConnecting() {
         isShowingLogin = true
         connectTask = Task {
-            await chatGPTWebSession.load(path: "/auth/login")
+            guard await chatGPTWebSession.load(path: "/auth/login") else {
+                guard !Task.isCancelled else { return }
+                isShowingLogin = false
+                errorMessage = "Couldn't reach chatgpt.com. Check your connection and try again."
+                return
+            }
             guard !Task.isCancelled else { return }
             await chatGPTWebSession.waitUntilAuthenticated()
             guard !Task.isCancelled else { return }
@@ -80,23 +96,38 @@ final class ChatGPTViewModel {
         await fetchUsage()
     }
 
+    /// A manual refresh, a poll tick, and login-completion can all trigger a
+    /// fetch around the same time. Superseding any fetch already in flight —
+    /// and having it no-op on completion rather than write stale state —
+    /// keeps only the most recent request able to touch `snapshot`.
     func fetchUsage() async {
+        fetchTask?.cancel()
+        let task = Task { await performFetch() }
+        fetchTask = task
+        await task.value
+    }
+
+    private func performFetch() async {
         do {
             let newSnapshot = try await usageService.fetchUsage()
+            guard !Task.isCancelled else { return }
             snapshot = newSnapshot
             errorMessage = nil
             await notifyIfThresholdCrossed(newSnapshot)
         } catch UsageServiceError.notAuthenticated {
+            guard !Task.isCancelled else { return }
             connectionState = .notConnected
             snapshot = nil
             errorMessage = "Login expired, please sign in again."
         } catch {
+            guard !Task.isCancelled else { return }
             logger.error("Usage fetch failed: \(error, privacy: .public)")
             errorMessage = "Couldn't load usage data."
         }
     }
 
     func disconnect() async {
+        fetchTask?.cancel()
         await chatGPTWebSession.disconnect()
         connectionState = .notConnected
         snapshot = nil
@@ -137,7 +168,7 @@ final class ChatGPTViewModel {
 
     private func notifyIfNeeded(window: ChatGPTUsageSnapshot.Window, lastThreshold: Int) async -> Int {
         let result = NotificationThreshold.evaluate(percent: window.percent, lastThreshold: lastThreshold)
-        guard result.shouldNotify else {
+        guard result.shouldNotify, !isRestoringSession else {
             return result.newThreshold
         }
         let suffix = Formatters.notificationResetSuffix(window.resetsAt)
