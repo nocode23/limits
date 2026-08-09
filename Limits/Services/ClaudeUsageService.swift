@@ -17,6 +17,13 @@ final class ClaudeUsageService {
         self.session = session
     }
 
+    /// Must be called on disconnect — otherwise a later login under a
+    /// different Claude account would keep querying the previous account's
+    /// organization id.
+    func invalidateCachedOrganization() {
+        cachedOrganizationID = nil
+    }
+
     func fetchUsage() async throws -> UsageSnapshot {
         let organizationID = try await resolveOrganizationID()
         let response: UsageResponse = try await fetchDecoded(

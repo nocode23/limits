@@ -4,14 +4,13 @@ struct ContentView: View {
     let viewModel: UsageViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Limits")
-                .font(.title2)
-                .bold()
+        VStack(alignment: .leading, spacing: 20) {
+            header
 
             switch viewModel.connectionState {
             case .connecting:
                 ProgressView()
+                    .tint(Theme.racingRed)
                     .frame(maxWidth: .infinity)
             case .notConnected:
                 notConnectedView
@@ -20,53 +19,82 @@ struct ContentView: View {
             }
 
             if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(.footnote)
-                    .foregroundStyle(.red)
+                Text(errorMessage.uppercased())
+                    .placardStyle(size: 10, color: Theme.racingRed)
             }
         }
-        .padding()
-        .frame(minWidth: 360, minHeight: 300, alignment: .top)
+        .padding(20)
+        .frame(width: 420, alignment: .top)
+        .background(Theme.carbonBlack)
+        .preferredColorScheme(.dark)
         .sheet(isPresented: loginSheetBinding) {
             ClaudeLoginSheet(viewModel: viewModel)
         }
     }
 
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("LIMITS")
+                    .font(Theme.gaugeFont(size: 15))
+                    .tracking(3)
+                    .foregroundStyle(Theme.textPrimary)
+                Spacer()
+                SettingsLink {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                .buttonStyle(.plain)
+            }
+            Rectangle()
+                .fill(Theme.racingRed)
+                .frame(height: 2)
+        }
+    }
+
     private var notConnectedView: some View {
-        VStack(spacing: 12) {
-            Text("Appka není propojená s tvým Claude účtem.")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-            Button("Připojit Claude") {
+        VStack(spacing: 14) {
+            Text("NEPŘIPOJENO K CLAUDE ÚČTU")
+                .placardStyle()
+            Button("PŘIPOJIT CLAUDE") {
                 viewModel.startConnecting()
             }
+            .buttonStyle(.telemetry)
         }
         .frame(maxWidth: .infinity)
+        .padding(.top, 20)
     }
 
     private var connectedView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 18) {
             if let snapshot = viewModel.snapshot {
-                UsageRow(title: "Aktuální session (5 h)", percent: snapshot.sessionPercent, resetsAt: snapshot.sessionResetsAt)
-                UsageRow(title: "Týdenní limit", percent: snapshot.weeklyPercent, resetsAt: snapshot.weeklyResetsAt)
-                HStack {
-                    Text("Aktualizováno")
+                UsageDisplay(style: viewModel.displayStyle, title: "SESSION · 5H", percent: snapshot.sessionPercent, startedAt: snapshot.sessionStartedAt, resetsAt: snapshot.sessionResetsAt)
+                Divider().background(Theme.hairline)
+                UsageDisplay(style: viewModel.displayStyle, title: "WEEKLY LIMIT", percent: snapshot.weeklyPercent, startedAt: snapshot.weeklyStartedAt, resetsAt: snapshot.weeklyResetsAt)
+
+                HStack(spacing: 4) {
+                    Text("UPDATED")
+                        .placardStyle(size: 9)
                     Text(snapshot.fetchedAt, style: .relative)
+                        .font(Theme.placardFont(size: 9))
+                        .foregroundStyle(Theme.textSecondary)
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
             } else {
                 ProgressView()
+                    .tint(Theme.racingRed)
                     .frame(maxWidth: .infinity)
             }
 
             HStack {
-                Button("Obnovit") {
+                Button("OBNOVIT") {
                     Task { await viewModel.fetchUsage() }
                 }
-                Button("Odpojit", role: .destructive) {
+                .buttonStyle(.telemetry)
+                Button("ODPOJIT") {
                     Task { await viewModel.disconnect() }
                 }
+                .buttonStyle(.telemetryDestructive)
             }
         }
     }

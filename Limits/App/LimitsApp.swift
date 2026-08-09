@@ -5,9 +5,10 @@ struct LimitsApp: App {
     @State private var viewModel = UsageViewModel()
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: "main") {
             ContentView(viewModel: viewModel)
         }
+        .windowResizability(.contentSize)
 
         MenuBarExtra {
             MenuBarContentView(viewModel: viewModel)

@@ -24,15 +24,32 @@ final class UsageViewModel {
         }
     }
 
+    var menuBarDisplayMode: MenuBarDisplayMode {
+        didSet {
+            guard menuBarDisplayMode != oldValue else { return }
+            UserDefaults.standard.set(menuBarDisplayMode.rawValue, forKey: Self.menuBarDisplayModeKey)
+        }
+    }
+
+    var displayStyle: DisplayStyle {
+        didSet {
+            guard displayStyle != oldValue else { return }
+            UserDefaults.standard.set(displayStyle.rawValue, forKey: Self.displayStyleKey)
+        }
+    }
+
     let claudeWebSession = ClaudeWebSession()
     private let usageService: ClaudeUsageService
     private let notificationService = NotificationService()
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "UsageViewModel")
 
     private static let pollingIntervalKey = "pollingIntervalMinutes"
+    private static let menuBarDisplayModeKey = "menuBarDisplayMode"
+    private static let displayStyleKey = "displayStyle"
     // Task.cancel() is safe to call from any context; deinit itself is never
     // actor-isolated, so this property can't be MainActor-isolated either.
     private nonisolated(unsafe) var pollingTask: Task<Void, Never>?
+    private var connectTask: Task<Void, Never>?
     private var lastNotifiedSessionThreshold = 0
     private var lastNotifiedWeeklyThreshold = 0
 
@@ -40,6 +57,10 @@ final class UsageViewModel {
         usageService = ClaudeUsageService(session: claudeWebSession)
         let storedInterval = UserDefaults.standard.double(forKey: Self.pollingIntervalKey)
         pollingIntervalMinutes = storedInterval > 0 ? storedInterval : 5
+        let storedMode = UserDefaults.standard.string(forKey: Self.menuBarDisplayModeKey)
+        menuBarDisplayMode = storedMode.flatMap(MenuBarDisplayMode.init(rawValue:)) ?? .session
+        let storedStyle = UserDefaults.standard.string(forKey: Self.displayStyleKey)
+        displayStyle = storedStyle.flatMap(DisplayStyle.init(rawValue:)) ?? .hud
         Task {
             await restoreSession()
             await notificationService.requestAuthorizationIfNeeded()
@@ -67,9 +88,11 @@ final class UsageViewModel {
 
     func startConnecting() {
         isShowingLogin = true
-        Task {
+        connectTask = Task {
             await claudeWebSession.load(path: "/login")
+            guard !Task.isCancelled else { return }
             await claudeWebSession.waitUntilAuthenticated()
+            guard !Task.isCancelled else { return }
             isShowingLogin = false
             connectionState = .connected
             errorMessage = nil
@@ -78,6 +101,11 @@ final class UsageViewModel {
     }
 
     func cancelConnecting() {
+        // Closing the sheet must actually stop the pending login wait —
+        // otherwise it lingers in the background and a later reconnect
+        // attempt wakes it up believing login just succeeded.
+        connectTask?.cancel()
+        claudeWebSession.cancelPendingWaits()
         isShowingLogin = false
     }
 
@@ -99,6 +127,7 @@ final class UsageViewModel {
 
     func disconnect() async {
         await claudeWebSession.disconnect()
+        usageService.invalidateCachedOrganization()
         connectionState = .notConnected
         snapshot = nil
         errorMessage = nil

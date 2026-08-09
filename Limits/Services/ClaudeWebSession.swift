@@ -22,6 +22,7 @@ final class ClaudeWebSession: NSObject {
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "ClaudeWebSession")
     private var navigationContinuation: CheckedContinuation<Void, Never>?
     private var loginObservation: NSKeyValueObservation?
+    private var loginContinuation: CheckedContinuation<Void, Never>?
 
     override init() {
         let configuration = WKWebViewConfiguration()
@@ -44,10 +45,31 @@ final class ClaudeWebSession: NSObject {
     /// If the account isn't authenticated, claude.ai itself redirects to /login.
     func load(path: String) async {
         guard let url = URL(string: "https://claude.ai\(path)") else { return }
+        // A second overlapping call would otherwise silently overwrite the
+        // continuation below, leaving the first caller's Task hung forever.
+        resumeStaleNavigationWait()
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             navigationContinuation = continuation
             webView.load(URLRequest(url: url))
         }
+    }
+
+    private func resumeStaleNavigationWait() {
+        navigationContinuation?.resume()
+        navigationContinuation = nil
+    }
+
+    /// Unblocks any `load(path:)` / `waitUntilAuthenticated()` currently
+    /// awaited by a Task the caller is about to cancel (e.g. the user closed
+    /// the login sheet). Callers must check `Task.isCancelled` after their
+    /// `await` returns — this only makes the suspension end, it does not by
+    /// itself mean authentication succeeded.
+    func cancelPendingWaits() {
+        navigationContinuation?.resume()
+        navigationContinuation = nil
+        loginObservation = nil
+        loginContinuation?.resume()
+        loginContinuation = nil
     }
 
     /// claude.ai is a single-page app: after a successful login it routes
@@ -55,18 +77,25 @@ final class ClaudeWebSession: NSObject {
     /// Observing `url` via KVO catches that transition too.
     func waitUntilAuthenticated() async {
         if !isOnLoginPage { return }
+        // Same re-entrancy concern as `load(path:)` — supersede any wait
+        // still pending rather than silently orphaning it.
+        loginContinuation?.resume()
+        loginContinuation = nil
+        loginObservation = nil
+
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            var didResume = false
+            loginContinuation = continuation
             // WKWebView only ever mutates its own properties on the main thread,
             // so it's safe to assert isolation here rather than hop through a Task.
             loginObservation = webView.observe(\.url, options: [.new]) { [weak self] webView, _ in
                 MainActor.assumeIsolated {
-                    guard let self, !didResume else { return }
+                    guard let self, self.loginContinuation != nil else { return }
                     let path = webView.url?.path ?? ""
                     guard !path.hasPrefix("/login") else { return }
-                    didResume = true
                     self.loginObservation = nil
-                    continuation.resume()
+                    let pending = self.loginContinuation
+                    self.loginContinuation = nil
+                    pending?.resume()
                 }
             }
         }
@@ -89,12 +118,28 @@ final class ClaudeWebSession: NSObject {
     }
 
     func disconnect() async {
+        // Clearing website data (cookies, service workers, caches...) while
+        // claude.ai is still the webView's live document leaves it in a
+        // broken state for the rest of the app's lifetime, since this same
+        // WKWebView instance is reused for every later login attempt. Blank
+        // the page out first so nothing is still "running" against the data
+        // we're about to delete.
+        await loadBlank()
+
         let dataStore = webView.configuration.websiteDataStore
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
         let records = await dataStore.dataRecords(ofTypes: types)
         let claudeRecords = records.filter { $0.displayName.contains("claude.ai") }
         await dataStore.removeData(ofTypes: types, for: claudeRecords)
         logger.info("Cleared \(claudeRecords.count, privacy: .public) claude.ai website data records")
+    }
+
+    private func loadBlank() async {
+        resumeStaleNavigationWait()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            navigationContinuation = continuation
+            webView.loadHTMLString("", baseURL: nil)
+        }
     }
 
     /// JSON-encodes the URL before splicing it into the script so server-supplied
