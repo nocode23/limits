@@ -11,7 +11,16 @@ final class AppSettings {
         didSet {
             guard pollingIntervalMinutes != oldValue else { return }
             UserDefaults.standard.set(pollingIntervalMinutes, forKey: Self.pollingIntervalKey)
+            pollingIntervalChangeHandlers.forEach { $0() }
         }
+    }
+
+    private var pollingIntervalChangeHandlers: [() -> Void] = []
+
+    /// Lets a poller restart itself immediately on a new interval, rather
+    /// than finishing out however much of the old interval it already slept.
+    func onPollingIntervalChange(_ handler: @escaping () -> Void) {
+        pollingIntervalChangeHandlers.append(handler)
     }
 
     var menuBarDisplayMode: MenuBarDisplayMode {

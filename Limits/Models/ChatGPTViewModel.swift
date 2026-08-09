@@ -35,6 +35,7 @@ final class ChatGPTViewModel {
             await notificationService.requestAuthorizationIfNeeded()
         }
         startPolling()
+        settings.onPollingIntervalChange { [weak self] in self?.startPolling() }
     }
 
     deinit {
@@ -55,7 +56,10 @@ final class ChatGPTViewModel {
             connectionState = .notConnected
             return
         }
-        connectionState = .connected
+        // Cookies existing and the URL not being /login isn't proof of a
+        // valid session by itself — only a successful usage fetch (below,
+        // in performFetch) earns the .connected state.
+        connectionState = .notConnected
         isRestoringSession = true
         await fetchUsage()
         isRestoringSession = false
@@ -74,7 +78,6 @@ final class ChatGPTViewModel {
             await chatGPTWebSession.waitUntilAuthenticated()
             guard !Task.isCancelled else { return }
             isShowingLogin = false
-            connectionState = .connected
             errorMessage = nil
             await fetchUsageAfterLogin()
         }
@@ -112,6 +115,10 @@ final class ChatGPTViewModel {
         do {
             let newSnapshot = try await usageService.fetchUsage()
             guard !Task.isCancelled else { return }
+            // A usage fetch only succeeds against an authenticated session,
+            // so this — not the cookie/URL heuristics above — is what earns
+            // .connected.
+            connectionState = .connected
             snapshot = newSnapshot
             errorMessage = nil
             await notifyIfThresholdCrossed(newSnapshot)
@@ -120,6 +127,10 @@ final class ChatGPTViewModel {
             connectionState = .notConnected
             snapshot = nil
             errorMessage = "Login expired, please sign in again."
+        } catch let error as DecodingError {
+            guard !Task.isCancelled else { return }
+            logger.error("Usage response failed to decode: \(String(describing: error), privacy: .public)")
+            errorMessage = "ChatGPT's usage data looks different than expected — the app may need an update."
         } catch {
             guard !Task.isCancelled else { return }
             logger.error("Usage fetch failed: \(error, privacy: .public)")

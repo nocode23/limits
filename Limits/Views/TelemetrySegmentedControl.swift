@@ -22,6 +22,7 @@ struct TelemetrySegmentedControl<T: Hashable>: View {
                         .background(option.value == selection ? Theme.racingRed : Theme.carbonBlack)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(option.value == selection ? .isSelected : [])
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 4))

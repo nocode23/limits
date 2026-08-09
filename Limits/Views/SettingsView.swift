@@ -76,12 +76,14 @@ struct SettingsView: View {
         HStack(spacing: 10) {
             Button("−") { adjustInterval(by: -1) }
                 .buttonStyle(.telemetry)
+                .accessibilityLabel("Decrease check interval")
             Text("\(Int(settings.pollingIntervalMinutes)) MIN")
                 .font(Theme.gaugeFont(size: 12))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 56)
             Button("+") { adjustInterval(by: 1) }
                 .buttonStyle(.telemetry)
+                .accessibilityLabel("Increase check interval")
         }
     }
 
