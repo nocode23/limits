@@ -12,7 +12,7 @@ final class UsageViewModel {
 
     let claudeWebSession = ClaudeWebSession()
     private let usageService: ClaudeUsageService
-    private let notificationService = NotificationService()
+    private let notificationService: NotificationService
     private let settings: AppSettings
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "UsageViewModel")
 
@@ -28,8 +28,9 @@ final class UsageViewModel {
     // re-notify every time, even though nothing was actually just crossed.
     private var isRestoringSession = false
 
-    init(settings: AppSettings) {
+    init(settings: AppSettings, notificationService: NotificationService) {
         self.settings = settings
+        self.notificationService = notificationService
         usageService = ClaudeUsageService(session: claudeWebSession)
         Task {
             await restoreSession()

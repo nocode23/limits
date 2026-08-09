@@ -19,12 +19,18 @@ struct UsageSnapshot: Sendable, Equatable {
     }
 
     init(response: UsageResponse, fetchedAt: Date) {
-        let session = response.limits.first { $0.kind == "session" }
-        let weekly = response.limits.first { $0.kind == "weekly_all" }
-        sessionPercent = session?.percent
+        let session = response.limits.first { $0.kind == "session" && $0.isActive }
+        let weekly = response.limits.first { $0.kind == "weekly_all" && $0.isActive }
+        sessionPercent = session.map { Self.clampPercent($0.percent) }
         sessionResetsAt = session?.resetsAt
-        weeklyPercent = weekly?.percent
+        weeklyPercent = weekly.map { Self.clampPercent($0.percent) }
         weeklyResetsAt = weekly?.resetsAt
         self.fetchedAt = fetchedAt
+    }
+
+    /// Defends against a malformed API response reporting a percent outside
+    /// 0...100, which would otherwise throw off gauges and progress bars.
+    private static func clampPercent(_ percent: Int) -> Int {
+        min(100, max(0, percent))
     }
 }

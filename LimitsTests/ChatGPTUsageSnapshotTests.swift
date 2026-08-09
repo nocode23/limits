@@ -43,4 +43,24 @@ struct ChatGPTUsageSnapshotTests {
         #expect(snapshot.primary == nil)
         #expect(snapshot.secondary == nil)
     }
+
+    @Test func percentAboveOneHundredIsClamped() {
+        let window = ChatGPTUsageResponse.RateLimit.Window(
+            usedPercent: 143,
+            limitWindowSeconds: 3600,
+            resetAt: 1_000_000
+        )
+        let snapshot = ChatGPTUsageSnapshot(response: makeResponse(primary: window), fetchedAt: .now)
+        #expect(snapshot.primary?.percent == 100)
+    }
+
+    @Test func negativePercentIsClampedToZero() {
+        let window = ChatGPTUsageResponse.RateLimit.Window(
+            usedPercent: -12,
+            limitWindowSeconds: 3600,
+            resetAt: 1_000_000
+        )
+        let snapshot = ChatGPTUsageSnapshot(response: makeResponse(primary: window), fetchedAt: .now)
+        #expect(snapshot.primary?.percent == 0)
+    }
 }

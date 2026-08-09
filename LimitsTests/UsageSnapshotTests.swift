@@ -66,4 +66,58 @@ struct UsageSnapshotTests {
         #expect(snapshot.weeklyPercent == nil)
         #expect(snapshot.weeklyStartedAt == nil)
     }
+
+    @Test func inactiveDuplicateIsIgnoredInFavorOfActiveEntry() {
+        let response = UsageResponse(limits: [
+            UsageResponse.RateLimit(
+                group: "session",
+                kind: "session",
+                percent: 99,
+                isActive: false,
+                resetsAt: nil,
+                severity: "normal"
+            ),
+            UsageResponse.RateLimit(
+                group: "session",
+                kind: "session",
+                percent: 30,
+                isActive: true,
+                resetsAt: nil,
+                severity: "normal"
+            ),
+        ])
+        let snapshot = UsageSnapshot(response: response, fetchedAt: .now)
+
+        #expect(snapshot.sessionPercent == 30)
+    }
+
+    @Test func inactiveOnlyEntryLeavesPercentNil() {
+        let response = UsageResponse(limits: [
+            UsageResponse.RateLimit(
+                group: "weekly",
+                kind: "weekly_all",
+                percent: 55,
+                isActive: false,
+                resetsAt: nil,
+                severity: "normal"
+            ),
+        ])
+        let snapshot = UsageSnapshot(response: response, fetchedAt: .now)
+
+        #expect(snapshot.weeklyPercent == nil)
+    }
+
+    @Test func percentAboveOneHundredIsClamped() {
+        let response = makeResponse(sessionPercent: 130)
+        let snapshot = UsageSnapshot(response: response, fetchedAt: .now)
+
+        #expect(snapshot.sessionPercent == 100)
+    }
+
+    @Test func negativePercentIsClampedToZero() {
+        let response = makeResponse(weeklyPercent: -5)
+        let snapshot = UsageSnapshot(response: response, fetchedAt: .now)
+
+        #expect(snapshot.weeklyPercent == 0)
+    }
 }

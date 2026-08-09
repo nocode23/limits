@@ -9,8 +9,11 @@ struct LimitsApp: App {
     init() {
         let settings = AppSettings()
         _settings = State(initialValue: settings)
-        _claudeViewModel = State(initialValue: UsageViewModel(settings: settings))
-        _chatGPTViewModel = State(initialValue: ChatGPTViewModel(settings: settings))
+        // Shared so both providers' view models don't each install their own
+        // UNUserNotificationCenter.delegate and race on requesting authorization.
+        let notificationService = NotificationService()
+        _claudeViewModel = State(initialValue: UsageViewModel(settings: settings, notificationService: notificationService))
+        _chatGPTViewModel = State(initialValue: ChatGPTViewModel(settings: settings, notificationService: notificationService))
     }
 
     var body: some Scene {

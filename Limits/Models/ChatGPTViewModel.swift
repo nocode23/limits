@@ -12,7 +12,7 @@ final class ChatGPTViewModel {
 
     let chatGPTWebSession = ChatGPTWebSession()
     private let usageService: ChatGPTUsageService
-    private let notificationService = NotificationService()
+    private let notificationService: NotificationService
     private let settings: AppSettings
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "ChatGPTViewModel")
 
@@ -26,8 +26,9 @@ final class ChatGPTViewModel {
     // re-notify every time, even though nothing was actually just crossed.
     private var isRestoringSession = false
 
-    init(settings: AppSettings) {
+    init(settings: AppSettings, notificationService: NotificationService) {
         self.settings = settings
+        self.notificationService = notificationService
         usageService = ChatGPTUsageService(session: chatGPTWebSession)
         Task {
             await restoreSession()

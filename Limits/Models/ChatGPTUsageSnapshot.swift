@@ -24,10 +24,16 @@ struct ChatGPTUsageSnapshot: Sendable, Equatable {
         let startedAt = resetsAt.addingTimeInterval(-TimeInterval(window.limitWindowSeconds))
         return Window(
             label: Self.label(forSeconds: window.limitWindowSeconds),
-            percent: window.usedPercent,
+            percent: clampPercent(window.usedPercent),
             startedAt: startedAt,
             resetsAt: resetsAt
         )
+    }
+
+    /// Defends against a malformed API response reporting a percent outside
+    /// 0...100, which would otherwise throw off gauges and progress bars.
+    private static func clampPercent(_ percent: Int) -> Int {
+        min(100, max(0, percent))
     }
 
     /// The API doesn't name its windows, only their length — so the label is
