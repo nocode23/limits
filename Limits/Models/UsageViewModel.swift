@@ -158,10 +158,15 @@ final class UsageViewModel {
         pollingTask?.cancel()
         pollingTask = Task { [weak self] in
             while true {
-                guard let self else { return }
-                let intervalSeconds = self.settings.pollingIntervalMinutes * 60
-                try? await Task.sleep(for: .seconds(intervalSeconds))
+                // Read through `self?` rather than a bound `guard let self`
+                // so the task only holds a weak reference across the sleep —
+                // a bound `self` would stay strongly retained for the whole
+                // interval, defeating [weak self] and keeping this view
+                // model alive independent of anything else referencing it.
+                guard let intervalMinutes = self?.settings.pollingIntervalMinutes else { return }
+                try? await Task.sleep(for: .seconds(intervalMinutes * 60))
                 if Task.isCancelled { return }
+                guard let self else { return }
                 if self.connectionState == .connected {
                     await self.fetchUsage()
                 }
