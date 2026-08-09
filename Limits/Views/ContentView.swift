@@ -46,6 +46,7 @@ struct ContentView: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Nastavení")
             }
             Rectangle()
                 .fill(Theme.racingRed)

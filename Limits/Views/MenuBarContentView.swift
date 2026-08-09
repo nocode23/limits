@@ -19,6 +19,7 @@ struct MenuBarContentView: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Nastavení")
             }
             Rectangle()
                 .fill(Theme.racingRed)

@@ -9,15 +9,19 @@ struct UsageDisplay: View {
     let resetsAt: Date?
 
     var body: some View {
-        switch style {
-        case .hud:
-            HUDUsageRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
-        case .timingTower:
-            TimingTowerRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
-        case .gaugeDial:
-            GaugeDialRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
-        case .pitBoard:
-            PitBoardRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
+        Group {
+            switch style {
+            case .hud:
+                HUDUsageRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
+            case .timingTower:
+                TimingTowerRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
+            case .gaugeDial:
+                GaugeDialRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
+            case .pitBoard:
+                PitBoardRow(title: title, percent: percent, startedAt: startedAt, resetsAt: resetsAt)
+            }
         }
+        .transition(.opacity)
+        .animation(.easeInOut(duration: 0.2), value: style)
     }
 }

@@ -2,24 +2,40 @@ import SwiftUI
 
 /// Compact 5-bar level meter for the menu bar, echoing the telemetry bar
 /// used throughout the app — fills left to right as the highest limit rises.
+/// Falls back to a plain gauge glyph when there's no percent to show yet,
+/// since faint/empty bars would otherwise be invisible against the menu bar.
 struct MenuBarLabelView: View {
     let viewModel: UsageViewModel
 
     private let barCount = 5
 
     var body: some View {
-        HStack(spacing: 4) {
-            HStack(alignment: .bottom, spacing: 1.5) {
-                ForEach(0..<barCount, id: \.self) { index in
-                    RoundedRectangle(cornerRadius: 0.5)
-                        .fill(color(for: index))
-                        .frame(width: 2.5, height: 4 + CGFloat(index) * 2)
-                }
-            }
+        Group {
             if let percent = displayedPercent {
-                Text("\(percent)%")
+                HStack(spacing: 4) {
+                    HStack(alignment: .bottom, spacing: 1.5) {
+                        ForEach(0..<barCount, id: \.self) { index in
+                            RoundedRectangle(cornerRadius: 0.5)
+                                .fill(color(for: index, percent: percent))
+                                .frame(width: 2.5, height: 4 + CGFloat(index) * 2)
+                        }
+                    }
+                    Text("\(percent)%")
+                }
+            } else {
+                Image(systemName: "gauge")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.textPrimary)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityDescription)
+    }
+
+    private var accessibilityDescription: String {
+        guard let percent = displayedPercent else { return "Limits, nepřipojeno" }
+        let windowLabel = viewModel.menuBarDisplayMode == .session ? "session" : "týdenní limit"
+        return "Limits, \(windowLabel) \(percent) % využito"
     }
 
     private var displayedPercent: Int? {
@@ -30,10 +46,7 @@ struct MenuBarLabelView: View {
         }
     }
 
-    private func color(for index: Int) -> Color {
-        guard let percent = displayedPercent else {
-            return Color.secondary.opacity(0.4)
-        }
+    private func color(for index: Int, percent: Int) -> Color {
         let threshold = (index + 1) * 20
         return percent >= threshold ? Theme.flagColor(for: percent) : Color.secondary.opacity(0.3)
     }
