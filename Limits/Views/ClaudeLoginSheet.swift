@@ -6,10 +6,10 @@ struct ClaudeLoginSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Přihlášení do Claude")
+                Text("Sign in to Claude")
                     .font(.headline)
                 Spacer()
-                Button("Zrušit") {
+                Button("Cancel") {
                     viewModel.cancelConnecting()
                 }
             }

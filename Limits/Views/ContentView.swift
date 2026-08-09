@@ -46,7 +46,7 @@ struct ContentView: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Nastavení")
+                .accessibilityLabel("Settings")
             }
             Rectangle()
                 .fill(Theme.racingRed)
@@ -56,9 +56,9 @@ struct ContentView: View {
 
     private var notConnectedView: some View {
         VStack(spacing: 14) {
-            Text("NEPŘIPOJENO K CLAUDE ÚČTU")
+            Text("NOT CONNECTED TO CLAUDE")
                 .placardStyle()
-            Button("PŘIPOJIT CLAUDE") {
+            Button("CONNECT CLAUDE") {
                 viewModel.startConnecting()
             }
             .buttonStyle(.telemetry)
@@ -77,9 +77,11 @@ struct ContentView: View {
                 HStack(spacing: 4) {
                     Text("UPDATED")
                         .placardStyle(size: 9)
-                    Text(snapshot.fetchedAt, style: .relative)
-                        .font(Theme.placardFont(size: 9))
-                        .foregroundStyle(Theme.textSecondary)
+                    TimelineView(.periodic(from: .now, by: 30)) { context in
+                        Text(Formatters.relative.localizedString(for: snapshot.fetchedAt, relativeTo: context.date))
+                    }
+                    .font(Theme.placardFont(size: 9))
+                    .foregroundStyle(Theme.textSecondary)
                 }
             } else {
                 ProgressView()
@@ -88,11 +90,11 @@ struct ContentView: View {
             }
 
             HStack {
-                Button("OBNOVIT") {
+                Button("REFRESH") {
                     Task { await viewModel.fetchUsage() }
                 }
                 .buttonStyle(.telemetry)
-                Button("ODPOJIT") {
+                Button("DISCONNECT") {
                     Task { await viewModel.disconnect() }
                 }
                 .buttonStyle(.telemetryDestructive)

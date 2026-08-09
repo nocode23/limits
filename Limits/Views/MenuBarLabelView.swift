@@ -33,9 +33,9 @@ struct MenuBarLabelView: View {
     }
 
     private var accessibilityDescription: String {
-        guard let percent = displayedPercent else { return "Limits, nepřipojeno" }
-        let windowLabel = viewModel.menuBarDisplayMode == .session ? "session" : "týdenní limit"
-        return "Limits, \(windowLabel) \(percent) % využito"
+        guard let percent = displayedPercent else { return "Limits, not connected" }
+        let windowLabel = viewModel.menuBarDisplayMode == .session ? "session" : "weekly limit"
+        return "Limits, \(windowLabel) \(percent)% used"
     }
 
     private var displayedPercent: Int? {

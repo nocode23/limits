@@ -19,7 +19,7 @@ struct MenuBarContentView: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Nastavení")
+                .accessibilityLabel("Settings")
             }
             Rectangle()
                 .fill(Theme.racingRed)
@@ -44,18 +44,18 @@ struct MenuBarContentView: View {
             Divider().background(Theme.hairline)
 
             HStack(spacing: 6) {
-                Button("OBNOVIT") {
+                Button("REFRESH") {
                     Task { await viewModel.fetchUsage() }
                 }
                 .buttonStyle(.telemetryCompact)
                 if viewModel.connectionState == .connected {
-                    Button("ODPOJIT") {
+                    Button("DISCONNECT") {
                         Task { await viewModel.disconnect() }
                     }
                     .buttonStyle(.telemetryCompactDestructive)
                 }
                 Spacer()
-                Button("UKONČIT") {
+                Button("QUIT") {
                     NSApplication.shared.terminate(nil)
                 }
                 .buttonStyle(.telemetryCompact)
@@ -69,9 +69,9 @@ struct MenuBarContentView: View {
 
     private var notConnectedView: some View {
         VStack(spacing: 10) {
-            Text("NEPŘIPOJENO K CLAUDE ÚČTU")
+            Text("NOT CONNECTED TO CLAUDE")
                 .placardStyle()
-            Button("PŘIPOJIT CLAUDE") {
+            Button("CONNECT CLAUDE") {
                 // The login web view lives once, in the main window's sheet —
                 // showing it here too would mean the same WKWebView instance
                 // getting mounted into two windows at once, leaving one blank.

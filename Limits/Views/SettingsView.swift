@@ -7,7 +7,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
 
-            SettingsSection(title: "VZHLED") {
+            SettingsSection(title: "APPEARANCE") {
                 TelemetrySegmentedControl(
                     options: DisplayStyle.allCases.map { (label: $0.label, value: $0) },
                     selection: displayStyleBinding
@@ -22,23 +22,23 @@ struct SettingsView: View {
                 .padding(.top, 6)
             }
 
-            SettingsSection(title: "HORNÍ LIŠTA") {
+            SettingsSection(title: "MENU BAR") {
                 TelemetrySegmentedControl(
                     options: MenuBarDisplayMode.allCases.map { (label: $0.label, value: $0) },
                     selection: menuBarModeBinding
                 )
             }
 
-            SettingsSection(title: "AKTUALIZACE") {
+            SettingsSection(title: "UPDATES") {
                 HStack {
-                    Text("INTERVAL KONTROLY")
+                    Text("CHECK INTERVAL")
                         .placardStyle(size: 10)
                     Spacer()
                     intervalStepper
                 }
             }
 
-            SettingsSection(title: "ÚČET") {
+            SettingsSection(title: "ACCOUNT") {
                 accountRow
             }
         }
@@ -50,7 +50,7 @@ struct SettingsView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("NASTAVENÍ")
+            Text("SETTINGS")
                 .font(Theme.gaugeFont(size: 15))
                 .tracking(3)
                 .foregroundStyle(Theme.textPrimary)
@@ -78,19 +78,19 @@ struct SettingsView: View {
         switch viewModel.connectionState {
         case .connected:
             HStack {
-                Text("PŘIPOJENO")
+                Text("CONNECTED")
                     .placardStyle(size: 10, color: Theme.flagGreen)
                 Spacer()
-                Button("ODPOJIT") {
+                Button("DISCONNECT") {
                     Task { await viewModel.disconnect() }
                 }
                 .buttonStyle(.telemetryDestructive)
             }
         case .notConnected:
-            Text("NEPŘIPOJENO")
+            Text("NOT CONNECTED")
                 .placardStyle(size: 10)
         case .connecting:
-            Text("PŘIPOJOVÁNÍ…")
+            Text("CONNECTING…")
                 .placardStyle(size: 10)
         }
     }

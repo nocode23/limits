@@ -118,10 +118,10 @@ final class UsageViewModel {
         } catch UsageServiceError.notAuthenticated {
             connectionState = .notConnected
             snapshot = nil
-            errorMessage = "Přihlášení vypršelo, přihlas se prosím znovu."
+            errorMessage = "Login expired, please sign in again."
         } catch {
             logger.error("Usage fetch failed: \(error, privacy: .public)")
-            errorMessage = "Nepodařilo se načíst data o limitech."
+            errorMessage = "Couldn't load usage data."
         }
     }
 
@@ -163,7 +163,7 @@ final class UsageViewModel {
             lastNotifiedWeeklyThreshold = await notifyIfNeeded(
                 percent: percent,
                 lastThreshold: lastNotifiedWeeklyThreshold,
-                title: "Claude — týdenní limit",
+                title: "Claude — weekly limit",
                 resetsAt: snapshot.weeklyResetsAt
             )
         }
@@ -179,13 +179,14 @@ final class UsageViewModel {
         guard result.shouldNotify else {
             return result.newThreshold
         }
-        await notificationService.send(title: title, body: "\(percent) % využito\(resetSuffix(resetsAt))")
+        await notificationService.send(title: title, body: "\(percent)% used\(resetSuffix(resetsAt))")
         return result.newThreshold
     }
 
     private func resetSuffix(_ date: Date?) -> String {
         guard let date else { return "" }
         let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "en_US")
         return ", reset " + formatter.localizedString(for: date, relativeTo: Date())
     }
 }

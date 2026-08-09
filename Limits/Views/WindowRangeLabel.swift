@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Compact "OD 8.8 16:36 → DO 8.8 20:59" line shared by every display style.
+/// Compact "FROM 8/9 16:36 → TO 8/9 20:59" line shared by every display style.
 struct WindowRangeLabel: View {
     let startedAt: Date?
     let resetsAt: Date?
@@ -8,14 +8,14 @@ struct WindowRangeLabel: View {
     var body: some View {
         if let startedAt, let resetsAt {
             HStack(spacing: 4) {
-                Text("OD")
+                Text("FROM")
                     .placardStyle(size: 8)
                 Text(Formatters.clockRange.string(from: startedAt))
                     .font(Theme.gaugeFont(size: 9, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
                 Text("→")
                     .foregroundStyle(Theme.textSecondary)
-                Text("DO")
+                Text("TO")
                     .placardStyle(size: 8)
                 Text(Formatters.clockRange.string(from: resetsAt))
                     .font(Theme.gaugeFont(size: 9, weight: .medium))

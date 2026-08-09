@@ -34,7 +34,7 @@ struct HUDUsageRow: View {
                 }
                 WindowRangeLabel(startedAt: startedAt, resetsAt: resetsAt)
             } else {
-                Text("Data nejsou k dispozici")
+                Text("No data available")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
             }

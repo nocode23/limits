@@ -9,7 +9,7 @@ enum MenuBarDisplayMode: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .session: "5H"
-        case .weekly: "TÝDEN"
+        case .weekly: "WEEK"
         }
     }
 }
