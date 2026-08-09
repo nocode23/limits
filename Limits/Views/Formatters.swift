@@ -19,4 +19,11 @@ enum Formatters {
         formatter.locale = englishLocale
         return formatter
     }()
+
+    /// ", reset in 3 hours" — appended to threshold notification bodies.
+    @MainActor
+    static func notificationResetSuffix(_ date: Date?) -> String {
+        guard let date else { return "" }
+        return ", reset " + relative.localizedString(for: date, relativeTo: Date())
+    }
 }

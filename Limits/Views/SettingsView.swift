@@ -1,7 +1,9 @@
 import SwiftUI
 
 struct SettingsView: View {
-    let viewModel: UsageViewModel
+    let settings: AppSettings
+    let claudeViewModel: UsageViewModel
+    let chatGPTViewModel: ChatGPTViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -13,7 +15,7 @@ struct SettingsView: View {
                     selection: displayStyleBinding
                 )
                 UsageDisplay(
-                    style: viewModel.displayStyle,
+                    style: settings.displayStyle,
                     title: "5H LIMIT",
                     percent: 62,
                     startedAt: Date().addingTimeInterval(-2 * 3600),
@@ -38,8 +40,18 @@ struct SettingsView: View {
                 }
             }
 
-            SettingsSection(title: "ACCOUNT") {
-                accountRow
+            SettingsSection(title: "CLAUDE ACCOUNT") {
+                accountRow(
+                    state: claudeViewModel.connectionState,
+                    disconnect: { await claudeViewModel.disconnect() }
+                )
+            }
+
+            SettingsSection(title: "CHATGPT ACCOUNT") {
+                accountRow(
+                    state: chatGPTViewModel.connectionState,
+                    disconnect: { await chatGPTViewModel.disconnect() }
+                )
             }
         }
         .padding(20)
@@ -64,7 +76,7 @@ struct SettingsView: View {
         HStack(spacing: 10) {
             Button("−") { adjustInterval(by: -1) }
                 .buttonStyle(.telemetry)
-            Text("\(Int(viewModel.pollingIntervalMinutes)) MIN")
+            Text("\(Int(settings.pollingIntervalMinutes)) MIN")
                 .font(Theme.gaugeFont(size: 12))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 56)
@@ -74,15 +86,18 @@ struct SettingsView: View {
     }
 
     @ViewBuilder
-    private var accountRow: some View {
-        switch viewModel.connectionState {
+    private func accountRow(
+        state: ConnectionState,
+        disconnect: @escaping () async -> Void
+    ) -> some View {
+        switch state {
         case .connected:
             HStack {
                 Text("CONNECTED")
                     .placardStyle(size: 10, color: Theme.flagGreen)
                 Spacer()
                 Button("DISCONNECT") {
-                    Task { await viewModel.disconnect() }
+                    Task { await disconnect() }
                 }
                 .buttonStyle(.telemetryDestructive)
             }
@@ -96,21 +111,21 @@ struct SettingsView: View {
     }
 
     private func adjustInterval(by delta: Double) {
-        let newValue = (viewModel.pollingIntervalMinutes + delta).rounded()
-        viewModel.pollingIntervalMinutes = min(60, max(1, newValue))
+        let newValue = (settings.pollingIntervalMinutes + delta).rounded()
+        settings.pollingIntervalMinutes = min(60, max(1, newValue))
     }
 
     private var menuBarModeBinding: Binding<MenuBarDisplayMode> {
         Binding(
-            get: { viewModel.menuBarDisplayMode },
-            set: { viewModel.menuBarDisplayMode = $0 }
+            get: { settings.menuBarDisplayMode },
+            set: { settings.menuBarDisplayMode = $0 }
         )
     }
 
     private var displayStyleBinding: Binding<DisplayStyle> {
         Binding(
-            get: { viewModel.displayStyle },
-            set: { viewModel.displayStyle = $0 }
+            get: { settings.displayStyle },
+            set: { settings.displayStyle = $0 }
         )
     }
 }

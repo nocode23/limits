@@ -15,7 +15,7 @@ struct ClaudeLoginSheet: View {
             }
             .padding()
 
-            ClaudeWebView(webView: viewModel.claudeWebSession.webView)
+            WebViewContainer(webView: viewModel.claudeWebSession.webView)
         }
         .frame(width: 480, height: 640)
     }

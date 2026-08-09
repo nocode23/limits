@@ -5,47 +5,17 @@ import os
 @Observable
 @MainActor
 final class UsageViewModel {
-    enum ConnectionState {
-        case notConnected
-        case connecting
-        case connected
-    }
-
     private(set) var connectionState: ConnectionState = .connecting
     private(set) var snapshot: UsageSnapshot?
     private(set) var errorMessage: String?
     var isShowingLogin = false
 
-    var pollingIntervalMinutes: Double {
-        didSet {
-            guard pollingIntervalMinutes != oldValue else { return }
-            UserDefaults.standard.set(pollingIntervalMinutes, forKey: Self.pollingIntervalKey)
-            startPolling()
-        }
-    }
-
-    var menuBarDisplayMode: MenuBarDisplayMode {
-        didSet {
-            guard menuBarDisplayMode != oldValue else { return }
-            UserDefaults.standard.set(menuBarDisplayMode.rawValue, forKey: Self.menuBarDisplayModeKey)
-        }
-    }
-
-    var displayStyle: DisplayStyle {
-        didSet {
-            guard displayStyle != oldValue else { return }
-            UserDefaults.standard.set(displayStyle.rawValue, forKey: Self.displayStyleKey)
-        }
-    }
-
     let claudeWebSession = ClaudeWebSession()
     private let usageService: ClaudeUsageService
     private let notificationService = NotificationService()
+    private let settings: AppSettings
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "UsageViewModel")
 
-    private static let pollingIntervalKey = "pollingIntervalMinutes"
-    private static let menuBarDisplayModeKey = "menuBarDisplayMode"
-    private static let displayStyleKey = "displayStyle"
     // Task.cancel() is safe to call from any context; deinit itself is never
     // actor-isolated, so this property can't be MainActor-isolated either.
     private nonisolated(unsafe) var pollingTask: Task<Void, Never>?
@@ -53,14 +23,9 @@ final class UsageViewModel {
     private var lastNotifiedSessionThreshold = 0
     private var lastNotifiedWeeklyThreshold = 0
 
-    init() {
+    init(settings: AppSettings) {
+        self.settings = settings
         usageService = ClaudeUsageService(session: claudeWebSession)
-        let storedInterval = UserDefaults.standard.double(forKey: Self.pollingIntervalKey)
-        pollingIntervalMinutes = storedInterval > 0 ? storedInterval : 5
-        let storedMode = UserDefaults.standard.string(forKey: Self.menuBarDisplayModeKey)
-        menuBarDisplayMode = storedMode.flatMap(MenuBarDisplayMode.init(rawValue:)) ?? .session
-        let storedStyle = UserDefaults.standard.string(forKey: Self.displayStyleKey)
-        displayStyle = storedStyle.flatMap(DisplayStyle.init(rawValue:)) ?? .hud
         Task {
             await restoreSession()
             await notificationService.requestAuthorizationIfNeeded()
@@ -96,8 +61,19 @@ final class UsageViewModel {
             isShowingLogin = false
             connectionState = .connected
             errorMessage = nil
-            await fetchUsage()
+            await fetchUsageAfterLogin()
         }
+    }
+
+    /// A same-page OAuth-style login (e.g. "Continue with Google") can land
+    /// on the URL a beat before the SPA has actually settled, so a fetch
+    /// right then can hit a transient error even though the session is
+    /// valid — one retry after a short pause clears it up.
+    private func fetchUsageAfterLogin() async {
+        await fetchUsage()
+        guard snapshot == nil else { return }
+        try? await Task.sleep(for: .milliseconds(800))
+        await fetchUsage()
     }
 
     func cancelConnecting() {
@@ -137,12 +113,12 @@ final class UsageViewModel {
 
     private func startPolling() {
         pollingTask?.cancel()
-        let intervalSeconds = pollingIntervalMinutes * 60
         pollingTask = Task { [weak self] in
             while true {
+                guard let self else { return }
+                let intervalSeconds = self.settings.pollingIntervalMinutes * 60
                 try? await Task.sleep(for: .seconds(intervalSeconds))
                 if Task.isCancelled { return }
-                guard let self else { return }
                 if self.connectionState == .connected {
                     await self.fetchUsage()
                 }
@@ -179,14 +155,8 @@ final class UsageViewModel {
         guard result.shouldNotify else {
             return result.newThreshold
         }
-        await notificationService.send(title: title, body: "\(percent)% used\(resetSuffix(resetsAt))")
+        let suffix = Formatters.notificationResetSuffix(resetsAt)
+        await notificationService.send(title: title, body: "\(percent)% used\(suffix)")
         return result.newThreshold
-    }
-
-    private func resetSuffix(_ date: Date?) -> String {
-        guard let date else { return "" }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        return ", reset " + formatter.localizedString(for: date, relativeTo: Date())
     }
 }

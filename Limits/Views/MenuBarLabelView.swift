@@ -5,6 +5,7 @@ import SwiftUI
 /// Falls back to a plain gauge glyph when there's no percent to show yet,
 /// since faint/empty bars would otherwise be invisible against the menu bar.
 struct MenuBarLabelView: View {
+    let settings: AppSettings
     let viewModel: UsageViewModel
 
     private let barCount = 5
@@ -34,13 +35,13 @@ struct MenuBarLabelView: View {
 
     private var accessibilityDescription: String {
         guard let percent = displayedPercent else { return "Limits, not connected" }
-        let windowLabel = viewModel.menuBarDisplayMode == .session ? "session" : "weekly limit"
+        let windowLabel = settings.menuBarDisplayMode == .session ? "session" : "weekly limit"
         return "Limits, \(windowLabel) \(percent)% used"
     }
 
     private var displayedPercent: Int? {
         guard viewModel.connectionState == .connected else { return nil }
-        switch viewModel.menuBarDisplayMode {
+        switch settings.menuBarDisplayMode {
         case .session: return viewModel.snapshot?.sessionPercent
         case .weekly: return viewModel.snapshot?.weeklyPercent
         }

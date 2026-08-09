@@ -32,8 +32,12 @@ final class ClaudeWebSession: NSObject {
         webView.navigationDelegate = self
     }
 
+    /// True while still mid-login — either on claude.ai's own /login path,
+    /// or on a different host entirely (SSO providers like "Continue with
+    /// Google" redirect off-domain before returning to claude.ai).
     var isOnLoginPage: Bool {
-        webView.url?.path.hasPrefix("/login") ?? true
+        guard let url = webView.url else { return true }
+        return url.host != "claude.ai" || url.path.hasPrefix("/login")
     }
 
     func hasStoredCookies() async -> Bool {
@@ -87,11 +91,10 @@ final class ClaudeWebSession: NSObject {
             loginContinuation = continuation
             // WKWebView only ever mutates its own properties on the main thread,
             // so it's safe to assert isolation here rather than hop through a Task.
-            loginObservation = webView.observe(\.url, options: [.new]) { [weak self] webView, _ in
+            loginObservation = webView.observe(\.url, options: [.new]) { [weak self] _, _ in
                 MainActor.assumeIsolated {
                     guard let self, self.loginContinuation != nil else { return }
-                    let path = webView.url?.path ?? ""
-                    guard !path.hasPrefix("/login") else { return }
+                    guard !self.isOnLoginPage else { return }
                     self.loginObservation = nil
                     let pending = self.loginContinuation
                     self.loginContinuation = nil
