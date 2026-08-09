@@ -19,13 +19,24 @@ struct UsageSnapshot: Sendable, Equatable {
     }
 
     init(response: UsageResponse, fetchedAt: Date) {
-        let session = response.limits.first { $0.kind == "session" && $0.isActive }
-        let weekly = response.limits.first { $0.kind == "weekly_all" && $0.isActive }
+        let session = Self.limit(kind: "session", in: response.limits)
+        let weekly = Self.limit(kind: "weekly_all", in: response.limits)
         sessionPercent = session.map { Self.clampPercent($0.percent) }
         sessionResetsAt = session?.resetsAt
         weeklyPercent = weekly.map { Self.clampPercent($0.percent) }
         weeklyResetsAt = weekly?.resetsAt
         self.fetchedAt = fetchedAt
+    }
+
+    /// `isActive` is only meaningful as a tiebreaker when the API reports
+    /// more than one entry of the same kind (e.g. a stale duplicate
+    /// alongside the current one) — it isn't a guarantee that the single,
+    /// legitimate entry for a kind will have it set to true. Preferring an
+    /// active match but falling back to the first match of that kind avoids
+    /// hiding an otherwise-valid limit just because isActive is false.
+    private static func limit(kind: String, in limits: [UsageResponse.RateLimit]) -> UsageResponse.RateLimit? {
+        let matching = limits.filter { $0.kind == kind }
+        return matching.first { $0.isActive } ?? matching.first
     }
 
     /// Defends against a malformed API response reporting a percent outside

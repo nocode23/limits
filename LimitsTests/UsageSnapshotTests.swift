@@ -91,7 +91,13 @@ struct UsageSnapshotTests {
         #expect(snapshot.sessionPercent == 30)
     }
 
-    @Test func inactiveOnlyEntryLeavesPercentNil() {
+    /// isActive is only a tiebreaker between duplicates (see the test
+    /// above) — it isn't a guarantee that the sole, legitimate entry for a
+    /// kind is marked active. Real responses have shown the weekly entry
+    /// with isActive: false while still being the correct, current window,
+    /// so the single entry must still be used as a fallback rather than
+    /// hidden.
+    @Test func inactiveOnlyEntryIsStillUsedAsFallback() {
         let response = UsageResponse(limits: [
             UsageResponse.RateLimit(
                 group: "weekly",
@@ -104,7 +110,7 @@ struct UsageSnapshotTests {
         ])
         let snapshot = UsageSnapshot(response: response, fetchedAt: .now)
 
-        #expect(snapshot.weeklyPercent == nil)
+        #expect(snapshot.weeklyPercent == 55)
     }
 
     @Test func percentAboveOneHundredIsClamped() {
