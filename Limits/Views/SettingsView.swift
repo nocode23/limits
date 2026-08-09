@@ -14,7 +14,7 @@ struct SettingsView: View {
                 )
                 UsageDisplay(
                     style: viewModel.displayStyle,
-                    title: "SESSION · 5H",
+                    title: "5H LIMIT",
                     percent: 62,
                     startedAt: Date().addingTimeInterval(-2 * 3600),
                     resetsAt: Date().addingTimeInterval(3 * 3600)

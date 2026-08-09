@@ -100,7 +100,7 @@ struct MenuBarContentView: View {
     private var connectedView: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let snapshot = viewModel.snapshot {
-                UsageDisplay(style: viewModel.displayStyle, title: "SESSION · 5H", percent: snapshot.sessionPercent, startedAt: snapshot.sessionStartedAt, resetsAt: snapshot.sessionResetsAt)
+                UsageDisplay(style: viewModel.displayStyle, title: "5H LIMIT", percent: snapshot.sessionPercent, startedAt: snapshot.sessionStartedAt, resetsAt: snapshot.sessionResetsAt)
                 UsageDisplay(style: viewModel.displayStyle, title: "WEEKLY LIMIT", percent: snapshot.weeklyPercent, startedAt: snapshot.weeklyStartedAt, resetsAt: snapshot.weeklyResetsAt)
             } else {
                 ProgressView()
