@@ -20,7 +20,7 @@ struct ContentView: View {
 
             if let errorMessage = viewModel.errorMessage {
                 Text(errorMessage.uppercased())
-                    .placardStyle(size: 10, color: Theme.racingRed)
+                    .placardStyle(size: 10, color: Theme.racingRedText)
             }
         }
         .padding(20)
@@ -105,8 +105,4 @@ struct ContentView: View {
             set: { viewModel.isShowingLogin = $0 }
         )
     }
-}
-
-#Preview {
-    ContentView(viewModel: UsageViewModel())
 }

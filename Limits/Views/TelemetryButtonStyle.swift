@@ -7,7 +7,7 @@ struct TelemetryButtonStyle: ButtonStyle {
     var compact: Bool = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let tint = isDestructive ? Theme.racingRed : Theme.textPrimary
+        let tint = isDestructive ? Theme.racingRedText : Theme.textPrimary
         configuration.label
             .font(Theme.placardFont(size: compact ? 9 : 11))
             .tracking(compact ? 0.6 : 1.4)

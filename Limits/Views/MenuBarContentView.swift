@@ -37,7 +37,7 @@ struct MenuBarContentView: View {
 
             if let errorMessage = viewModel.errorMessage {
                 Text(errorMessage.uppercased())
-                    .placardStyle(size: 9, color: Theme.racingRed)
+                    .placardStyle(size: 9, color: Theme.racingRedText)
             }
 
             Divider().background(Theme.hairline)

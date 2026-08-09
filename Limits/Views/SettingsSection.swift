@@ -15,7 +15,7 @@ struct SettingsSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .placardStyle(size: 10, color: Theme.racingRed)
+                .placardStyle(size: 10, color: Theme.racingRedText)
             content
         }
         .padding(14)

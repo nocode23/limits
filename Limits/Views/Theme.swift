@@ -8,6 +8,10 @@ enum Theme {
     static let panelGraphite = Color(red: 0x16 / 255, green: 0x16 / 255, blue: 0x1A / 255)
     static let hairline = Color(red: 0x2A / 255, green: 0x2A / 255, blue: 0x2F / 255)
     static let racingRed = Color(red: 0xE1 / 255, green: 0x06 / 255, blue: 0x00 / 255)
+    /// Brighter red for small readable text (error messages, destructive
+    /// button labels) — `racingRed` alone sits under WCAG AA (~4:1) at those
+    /// sizes; this reaches ~5.5:1 while still reading unambiguously as "red".
+    static let racingRedText = Color(red: 0xFF / 255, green: 0x3B / 255, blue: 0x30 / 255)
     static let flagGreen = Color(red: 0x00 / 255, green: 0xD2 / 255, blue: 0x6A / 255)
     static let flagYellow = Color(red: 0xFF / 255, green: 0xD4 / 255, blue: 0x00 / 255)
     static let textPrimary = Color(red: 0xF5 / 255, green: 0xF5 / 255, blue: 0xF7 / 255)

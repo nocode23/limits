@@ -175,12 +175,12 @@ final class UsageViewModel {
         title: String,
         resetsAt: Date?
     ) async -> Int {
-        let threshold = (percent / 20) * 20
-        guard threshold > lastThreshold, threshold > 0 else {
-            return threshold
+        let result = NotificationThreshold.evaluate(percent: percent, lastThreshold: lastThreshold)
+        guard result.shouldNotify else {
+            return result.newThreshold
         }
         await notificationService.send(title: title, body: "\(percent) % využito\(resetSuffix(resetsAt))")
-        return threshold
+        return result.newThreshold
     }
 
     private func resetSuffix(_ date: Date?) -> String {
