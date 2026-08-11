@@ -58,10 +58,13 @@ final class ChatGPTViewModel {
 
     private func restoreSession() async {
         await chatGPTWebSession.removeLegacyWebsiteData()
-        guard await chatGPTWebSession.hasStoredCookies() else {
-            connectionState = .notConnected
-            return
-        }
+        // Not gated on hasStoredCookies() first: WKHTTPCookieStore can
+        // report an empty/stale list for a moment right after a persistent
+        // WKWebsiteDataStore is created, before it's finished loading from
+        // disk — that race would wrongly skip restoration here even though
+        // a real session exists. The navigation below is authoritative
+        // regardless of that timing, since WebKit's network layer reads the
+        // on-disk cookies directly rather than through this bridge.
         guard await chatGPTWebSession.load(path: "/") else {
             connectionState = .notConnected
             errorMessage = "Couldn't reach chatgpt.com. Check your connection and try again."

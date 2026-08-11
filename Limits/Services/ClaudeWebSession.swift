@@ -73,11 +73,6 @@ final class ClaudeWebSession: NSObject {
         return url.host != "claude.ai" || url.path.hasPrefix("/login")
     }
 
-    func hasStoredCookies() async -> Bool {
-        let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
-        return cookies.contains { Self.belongsToDomain($0.domain, expected: "claude.ai") }
-    }
-
     /// Removes any session left behind in the store shared by all providers
     /// before this class moved to a per-provider identified store. Keeping
     /// that legacy copy around only adds exposure for no benefit.

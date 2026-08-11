@@ -74,11 +74,6 @@ final class ChatGPTWebSession: NSObject {
         return url.path.hasPrefix("/auth") || url.path.hasPrefix("/api/auth")
     }
 
-    func hasStoredCookies() async -> Bool {
-        let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
-        return cookies.contains { Self.belongsToDomain($0.domain, expected: "chatgpt.com") }
-    }
-
     /// Removes any session left behind in the store shared by all providers
     /// before this class moved to a per-provider identified store. Keeping
     /// that legacy copy around only adds exposure for no benefit.
