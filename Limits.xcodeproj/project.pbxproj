@@ -13,11 +13,10 @@
 		0DBE10831C2DEA9E9D9DFA52 /* SettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F9DB408640C99B904D1ED3F /* SettingsSection.swift */; };
 		1506572DE5B9A5CFA87BD265 /* ChatGPTLoginSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D76F86B1E75F18E7277A1D /* ChatGPTLoginSheet.swift */; };
 		150DB04791D0A8130E427BAB /* MenuBarContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A611B57CEEE717454E28EF30 /* MenuBarContentView.swift */; };
+		154B46654966F660BAE10172 /* MenuBarProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */; };
 		1560AD99BA9096CE922402A4 /* ChatGPTUsageResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C926228DCDA85DAF1B7F6D83 /* ChatGPTUsageResponse.swift */; };
 		1C634F6861CCC815D5D3B0FD /* MenuBarDisplayMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7521A6CD097FD57F0CAD986F /* MenuBarDisplayMode.swift */; };
-		154B46654966F660BAE10172 /* MenuBarProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */; };
 		1E8D83C78A07A0136418AAD7 /* TelemetryButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9061EC6E2B0D3653D0C93F /* TelemetryButtonStyle.swift */; };
-		4930933A892AE90EA69148F1 /* TelemetryToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FAD0DE17D6719D87CB73E72 /* TelemetryToggleStyle.swift */; };
 		20DAD58C7217DF957B498865 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F11C4F3A1DE23D4005C97E /* SettingsView.swift */; };
 		22E28B4D12C7D0CDCE392D6D /* CountdownText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E02D9B34E0079CE5DCCEEEC /* CountdownText.swift */; };
 		2C8BE4B24539FE381109CEB1 /* CountdownTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623518DF0702C2E99B4744FB /* CountdownTextTests.swift */; };
@@ -25,6 +24,7 @@
 		3202D7B5BBB5B86DDAD51BD8 /* ConnectionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B778AD28FDBEEAF297BB6851 /* ConnectionState.swift */; };
 		34B61AA6565501A88F5F02FA /* UsageDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A95B6654AD2B47F409AA0E2 /* UsageDisplay.swift */; };
 		48ED978F7247EC5E1C5D3C8A /* WebViewContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA3C4DDA08385B47BA0B873C /* WebViewContainer.swift */; };
+		4930933A892AE90EA69148F1 /* TelemetryToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FAD0DE17D6719D87CB73E72 /* TelemetryToggleStyle.swift */; };
 		4CEBA7CE55E9010E0D1ACB28 /* GaugeDialRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71A8E838C8D5D03F8DB820AC /* GaugeDialRow.swift */; };
 		5ED8C8AB95187EBFC28EBE5F /* TelemetryBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3828F2C673F5F713E776C9F2 /* TelemetryBar.swift */; };
 		5FBFB6EC38FCD1B3185EE586 /* ClaudeWebSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E25E018BA99299C757E7CD21 /* ClaudeWebSession.swift */; };
@@ -78,26 +78,26 @@
 		133C21C552026ED40708E551 /* MenuBarLabelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarLabelView.swift; sourceTree = "<group>"; };
 		1A95B6654AD2B47F409AA0E2 /* UsageDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageDisplay.swift; sourceTree = "<group>"; };
 		1D33C78E2E7F84E71AB25CCF /* ChatGPTViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTViewModel.swift; sourceTree = "<group>"; };
+		1FAD0DE17D6719D87CB73E72 /* TelemetryToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryToggleStyle.swift; sourceTree = "<group>"; };
 		2C6EAAB9E32FD8EBFFC529C3 /* ChatGPTUsageSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTUsageSnapshotTests.swift; sourceTree = "<group>"; };
 		2C9C3657DBDA9D4EFC6BE58B /* NotificationThresholdTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationThresholdTests.swift; sourceTree = "<group>"; };
 		2D1B44E13AF0ACAB90CFECA1 /* ChatGPTUsageSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTUsageSnapshot.swift; sourceTree = "<group>"; };
 		354EF16754DFA89548C344B2 /* ClaudeLoginSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeLoginSheet.swift; sourceTree = "<group>"; };
 		3828F2C673F5F713E776C9F2 /* TelemetryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryBar.swift; sourceTree = "<group>"; };
 		3B6752C0B344CE41FD93F5B2 /* HUDUsageRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDUsageRow.swift; sourceTree = "<group>"; };
+		3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarProvider.swift; sourceTree = "<group>"; };
 		3F9061EC6E2B0D3653D0C93F /* TelemetryButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryButtonStyle.swift; sourceTree = "<group>"; };
-		1FAD0DE17D6719D87CB73E72 /* TelemetryToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryToggleStyle.swift; sourceTree = "<group>"; };
-		4282B959AEBAE449D54B1473 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		4282B959AEBAE449D54B1473 /* .gitkeep */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitkeep; sourceTree = "<group>"; };
 		4993BFA309557D3530B75DF2 /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
 		4EE8B87B2B5A374FD27E4200 /* PitBoardRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitBoardRow.swift; sourceTree = "<group>"; };
 		623518DF0702C2E99B4744FB /* CountdownTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownTextTests.swift; sourceTree = "<group>"; };
 		623987166D4C04DB7249D58E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		71A8E838C8D5D03F8DB820AC /* GaugeDialRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeDialRow.swift; sourceTree = "<group>"; };
 		7521A6CD097FD57F0CAD986F /* MenuBarDisplayMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarDisplayMode.swift; sourceTree = "<group>"; };
-		3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarProvider.swift; sourceTree = "<group>"; };
 		76B6471E9F1BF4A25C52F590 /* ClaudeAccountSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAccountSection.swift; sourceTree = "<group>"; };
 		7DE376E2373938E636DC653C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		8F9DB408640C99B904D1ED3F /* SettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSection.swift; sourceTree = "<group>"; };
-		90C4BE02C92CD07064B07927 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		90C4BE02C92CD07064B07927 /* .gitkeep */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitkeep; sourceTree = "<group>"; };
 		99A42D22629CFA6A23D8A60C /* UsageResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageResponse.swift; sourceTree = "<group>"; };
 		9CD1482F33F1FCD823FCB69D /* LimitsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LimitsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E02D9B34E0079CE5DCCEEEC /* CountdownText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownText.swift; sourceTree = "<group>"; };
@@ -113,7 +113,7 @@
 		C7D76F86B1E75F18E7277A1D /* ChatGPTLoginSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTLoginSheet.swift; sourceTree = "<group>"; };
 		C926228DCDA85DAF1B7F6D83 /* ChatGPTUsageResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTUsageResponse.swift; sourceTree = "<group>"; };
 		CEB075D0AFC6353870420BFC /* TelemetrySegmentedControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetrySegmentedControl.swift; sourceTree = "<group>"; };
-		D00A0113C0B380050973DD6D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D00A0113C0B380050973DD6D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		D26320FD4A3795633B5872FA /* WebSessionSecurityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSessionSecurityTests.swift; sourceTree = "<group>"; };
 		DA3101CE16DBCBCED397D430 /* UsageSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageSnapshot.swift; sourceTree = "<group>"; };
 		DA80988D65C29095F23BB0BE /* ChatGPTWebSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTWebSession.swift; sourceTree = "<group>"; };
@@ -443,6 +443,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -463,6 +464,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
