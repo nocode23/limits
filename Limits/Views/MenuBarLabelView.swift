@@ -6,7 +6,8 @@ import SwiftUI
 /// since faint/empty bars would otherwise be invisible against the menu bar.
 struct MenuBarLabelView: View {
     let settings: AppSettings
-    let viewModel: UsageViewModel
+    let claudeViewModel: UsageViewModel
+    let chatGPTViewModel: ChatGPTViewModel
 
     private let barCount = 5
 
@@ -34,17 +35,38 @@ struct MenuBarLabelView: View {
     }
 
     private var accessibilityDescription: String {
-        guard let percent = displayedPercent else { return "Limits, not connected" }
-        let windowLabel = settings.menuBarDisplayMode == .session ? "session" : "weekly limit"
-        return "Limits, \(windowLabel) \(percent)% used"
+        switch settings.menuBarProvider {
+        case .claude:
+            guard let percent = displayedPercent else { return "Limits, Claude not connected" }
+            let windowLabel = settings.menuBarDisplayMode == .session ? "session" : "weekly limit"
+            return "Limits, Claude \(windowLabel) \(percent)% used"
+        case .chatGPT:
+            guard let percent = displayedPercent else { return "Limits, ChatGPT not connected" }
+            let windowLabel = chatGPTWindow?.label.localizedLowercase ?? "limit"
+            return "Limits, ChatGPT \(windowLabel) \(percent)% used"
+        }
     }
 
     private var displayedPercent: Int? {
-        guard viewModel.connectionState == .connected else { return nil }
-        switch settings.menuBarDisplayMode {
-        case .session: return viewModel.snapshot?.sessionPercent
-        case .weekly: return viewModel.snapshot?.weeklyPercent
+        switch settings.menuBarProvider {
+        case .claude:
+            guard claudeViewModel.connectionState == .connected else { return nil }
+            switch settings.menuBarDisplayMode {
+            case .session: return claudeViewModel.snapshot?.sessionPercent
+            case .weekly: return claudeViewModel.snapshot?.weeklyPercent
+            }
+        case .chatGPT:
+            guard chatGPTViewModel.connectionState == .connected else { return nil }
+            return chatGPTWindow?.percent
         }
+    }
+
+    /// ChatGPT's two windows aren't a fixed "5h vs weekly" pair like Claude's —
+    /// which ones a plan exposes (and in which slot) varies, so the menu bar
+    /// just shows whichever window is actually present rather than offering a
+    /// session/weekly toggle that could point at an empty slot.
+    private var chatGPTWindow: ChatGPTUsageSnapshot.Window? {
+        chatGPTViewModel.snapshot?.primary ?? chatGPTViewModel.snapshot?.secondary
     }
 
     private func color(for index: Int, percent: Int) -> Color {

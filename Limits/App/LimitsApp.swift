@@ -25,7 +25,7 @@ struct LimitsApp: App {
         MenuBarExtra {
             MenuBarContentView(settings: settings, claudeViewModel: claudeViewModel, chatGPTViewModel: chatGPTViewModel)
         } label: {
-            MenuBarLabelView(settings: settings, viewModel: claudeViewModel)
+            MenuBarLabelView(settings: settings, claudeViewModel: claudeViewModel, chatGPTViewModel: chatGPTViewModel)
         }
         .menuBarExtraStyle(.window)
 

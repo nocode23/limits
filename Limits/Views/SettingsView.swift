@@ -26,9 +26,19 @@ struct SettingsView: View {
 
             SettingsSection(title: "MENU BAR") {
                 TelemetrySegmentedControl(
-                    options: MenuBarDisplayMode.allCases.map { (label: $0.label, value: $0) },
-                    selection: menuBarModeBinding
+                    options: MenuBarProvider.allCases.map { (label: $0.label, value: $0) },
+                    selection: menuBarProviderBinding
                 )
+                // ChatGPT's windows aren't a fixed 5h/weekly pair like
+                // Claude's, so there's nothing meaningful to toggle here —
+                // MenuBarLabelView just shows whichever window it has.
+                if settings.menuBarProvider == .claude {
+                    TelemetrySegmentedControl(
+                        options: MenuBarDisplayMode.allCases.map { (label: $0.label, value: $0) },
+                        selection: menuBarModeBinding
+                    )
+                    .padding(.top, 6)
+                }
             }
 
             SettingsSection(title: "UPDATES") {
@@ -135,6 +145,13 @@ struct SettingsView: View {
         Binding(
             get: { settings.menuBarDisplayMode },
             set: { settings.menuBarDisplayMode = $0 }
+        )
+    }
+
+    private var menuBarProviderBinding: Binding<MenuBarProvider> {
+        Binding(
+            get: { settings.menuBarProvider },
+            set: { settings.menuBarProvider = $0 }
         )
     }
 

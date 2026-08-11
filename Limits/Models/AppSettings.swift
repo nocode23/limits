@@ -30,6 +30,13 @@ final class AppSettings {
         }
     }
 
+    var menuBarProvider: MenuBarProvider {
+        didSet {
+            guard menuBarProvider != oldValue else { return }
+            UserDefaults.standard.set(menuBarProvider.rawValue, forKey: Self.menuBarProviderKey)
+        }
+    }
+
     var displayStyle: DisplayStyle {
         didSet {
             guard displayStyle != oldValue else { return }
@@ -62,6 +69,7 @@ final class AppSettings {
 
     private static let pollingIntervalKey = "pollingIntervalMinutes"
     private static let menuBarDisplayModeKey = "menuBarDisplayMode"
+    private static let menuBarProviderKey = "menuBarProvider"
     private static let displayStyleKey = "displayStyle"
     private static let rememberSignInsKey = "rememberSignIns"
 
@@ -70,6 +78,8 @@ final class AppSettings {
         pollingIntervalMinutes = storedInterval > 0 ? storedInterval : 5
         let storedMode = UserDefaults.standard.string(forKey: Self.menuBarDisplayModeKey)
         menuBarDisplayMode = storedMode.flatMap(MenuBarDisplayMode.init(rawValue:)) ?? .session
+        let storedProvider = UserDefaults.standard.string(forKey: Self.menuBarProviderKey)
+        menuBarProvider = storedProvider.flatMap(MenuBarProvider.init(rawValue:)) ?? .claude
         let storedStyle = UserDefaults.standard.string(forKey: Self.displayStyleKey)
         displayStyle = storedStyle.flatMap(DisplayStyle.init(rawValue:)) ?? .hud
         rememberSignIns = UserDefaults.standard.object(forKey: Self.rememberSignInsKey) == nil

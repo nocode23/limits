@@ -15,6 +15,7 @@
 		150DB04791D0A8130E427BAB /* MenuBarContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A611B57CEEE717454E28EF30 /* MenuBarContentView.swift */; };
 		1560AD99BA9096CE922402A4 /* ChatGPTUsageResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = C926228DCDA85DAF1B7F6D83 /* ChatGPTUsageResponse.swift */; };
 		1C634F6861CCC815D5D3B0FD /* MenuBarDisplayMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7521A6CD097FD57F0CAD986F /* MenuBarDisplayMode.swift */; };
+		154B46654966F660BAE10172 /* MenuBarProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */; };
 		1E8D83C78A07A0136418AAD7 /* TelemetryButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9061EC6E2B0D3653D0C93F /* TelemetryButtonStyle.swift */; };
 		20DAD58C7217DF957B498865 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F11C4F3A1DE23D4005C97E /* SettingsView.swift */; };
 		22E28B4D12C7D0CDCE392D6D /* CountdownText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E02D9B34E0079CE5DCCEEEC /* CountdownText.swift */; };
@@ -90,6 +91,7 @@
 		623987166D4C04DB7249D58E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		71A8E838C8D5D03F8DB820AC /* GaugeDialRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GaugeDialRow.swift; sourceTree = "<group>"; };
 		7521A6CD097FD57F0CAD986F /* MenuBarDisplayMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarDisplayMode.swift; sourceTree = "<group>"; };
+		3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarProvider.swift; sourceTree = "<group>"; };
 		76B6471E9F1BF4A25C52F590 /* ClaudeAccountSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAccountSection.swift; sourceTree = "<group>"; };
 		7DE376E2373938E636DC653C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		8F9DB408640C99B904D1ED3F /* SettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSection.swift; sourceTree = "<group>"; };
@@ -221,6 +223,7 @@
 				01E80C540030956D3B5C590C /* DisplayStyle.swift */,
 				B42E2419FFFA182D49D91C76 /* ISO8601.swift */,
 				7521A6CD097FD57F0CAD986F /* MenuBarDisplayMode.swift */,
+				3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */,
 				E76B36CD6E70D6316A7D8B52 /* NotificationThreshold.swift */,
 				99A42D22629CFA6A23D8A60C /* UsageResponse.swift */,
 				DA3101CE16DBCBCED397D430 /* UsageSnapshot.swift */,
@@ -377,6 +380,7 @@
 				150DB04791D0A8130E427BAB /* MenuBarContentView.swift in Sources */,
 				1C634F6861CCC815D5D3B0FD /* MenuBarDisplayMode.swift in Sources */,
 				9CFE94D6E8E258FBB5EA079B /* MenuBarLabelView.swift in Sources */,
+				154B46654966F660BAE10172 /* MenuBarProvider.swift in Sources */,
 				ACC0A394E39623C39C7C141A /* NotificationService.swift in Sources */,
 				6C2FFE127FA5EF67AAC942CE /* NotificationThreshold.swift in Sources */,
 				BFE2E9F22FB595DB40D1D3C6 /* PitBoardRow.swift in Sources */,
