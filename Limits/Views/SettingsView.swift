@@ -56,11 +56,11 @@ struct SettingsView: View {
                         Text("REMEMBER SIGN-INS")
                             .placardStyle(size: 10)
                     }
-                    .toggleStyle(.switch)
-                    .tint(Theme.racingRed)
-                    Text("Off signs you out now and keeps future sign-ins in memory only — takes full effect after restarting Limits.")
+                    .toggleStyle(.telemetry)
+                    Text("Off signs you out immediately and future sign-ins are no longer saved permanently. App restart needed to fully apply.")
                         .font(.caption2)
                         .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -91,7 +91,7 @@ struct SettingsView: View {
                 .tracking(3)
                 .foregroundStyle(Theme.textPrimary)
             Rectangle()
-                .fill(Theme.racingRed)
+                .fill(Theme.accent)
                 .frame(height: 2)
         }
     }

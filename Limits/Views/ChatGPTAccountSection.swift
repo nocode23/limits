@@ -15,12 +15,12 @@ struct ChatGPTAccountSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("CHATGPT")
-                .placardStyle(size: 9, color: Theme.racingRedText)
+                .placardStyle(size: 9, color: Theme.accentText)
 
             switch viewModel.connectionState {
             case .connecting:
                 ProgressView()
-                    .tint(Theme.racingRed)
+                    .tint(Theme.accent)
                     .frame(maxWidth: .infinity)
             case .notConnected:
                 notConnectedView
@@ -30,7 +30,7 @@ struct ChatGPTAccountSection: View {
 
             if let errorMessage = viewModel.errorMessage {
                 Text(errorMessage.uppercased())
-                    .placardStyle(size: 9, color: Theme.racingRedText)
+                    .placardStyle(size: 9, color: Theme.criticalText)
             }
         }
         .sheet(isPresented: loginSheetBinding) {
@@ -78,7 +78,7 @@ struct ChatGPTAccountSection: View {
                 }
             } else {
                 ProgressView()
-                    .tint(Theme.racingRed)
+                    .tint(Theme.accent)
                     .frame(maxWidth: .infinity)
             }
 

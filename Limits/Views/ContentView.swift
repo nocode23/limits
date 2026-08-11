@@ -36,7 +36,7 @@ struct ContentView: View {
                 .accessibilityLabel("Settings")
             }
             Rectangle()
-                .fill(Theme.racingRed)
+                .fill(Theme.accent)
                 .frame(height: 2)
         }
     }

@@ -17,6 +17,7 @@
 		1C634F6861CCC815D5D3B0FD /* MenuBarDisplayMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7521A6CD097FD57F0CAD986F /* MenuBarDisplayMode.swift */; };
 		154B46654966F660BAE10172 /* MenuBarProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */; };
 		1E8D83C78A07A0136418AAD7 /* TelemetryButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9061EC6E2B0D3653D0C93F /* TelemetryButtonStyle.swift */; };
+		4930933A892AE90EA69148F1 /* TelemetryToggleStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FAD0DE17D6719D87CB73E72 /* TelemetryToggleStyle.swift */; };
 		20DAD58C7217DF957B498865 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F11C4F3A1DE23D4005C97E /* SettingsView.swift */; };
 		22E28B4D12C7D0CDCE392D6D /* CountdownText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E02D9B34E0079CE5DCCEEEC /* CountdownText.swift */; };
 		2C8BE4B24539FE381109CEB1 /* CountdownTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623518DF0702C2E99B4744FB /* CountdownTextTests.swift */; };
@@ -84,6 +85,7 @@
 		3828F2C673F5F713E776C9F2 /* TelemetryBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryBar.swift; sourceTree = "<group>"; };
 		3B6752C0B344CE41FD93F5B2 /* HUDUsageRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDUsageRow.swift; sourceTree = "<group>"; };
 		3F9061EC6E2B0D3653D0C93F /* TelemetryButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryButtonStyle.swift; sourceTree = "<group>"; };
+		1FAD0DE17D6719D87CB73E72 /* TelemetryToggleStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelemetryToggleStyle.swift; sourceTree = "<group>"; };
 		4282B959AEBAE449D54B1473 /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		4993BFA309557D3530B75DF2 /* Formatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatters.swift; sourceTree = "<group>"; };
 		4EE8B87B2B5A374FD27E4200 /* PitBoardRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitBoardRow.swift; sourceTree = "<group>"; };
@@ -168,6 +170,7 @@
 				3828F2C673F5F713E776C9F2 /* TelemetryBar.swift */,
 				3F9061EC6E2B0D3653D0C93F /* TelemetryButtonStyle.swift */,
 				CEB075D0AFC6353870420BFC /* TelemetrySegmentedControl.swift */,
+				1FAD0DE17D6719D87CB73E72 /* TelemetryToggleStyle.swift */,
 				7DE376E2373938E636DC653C /* Theme.swift */,
 				F0605C4B663548E4D93D4752 /* TimingTowerRow.swift */,
 				1A95B6654AD2B47F409AA0E2 /* UsageDisplay.swift */,
@@ -389,6 +392,7 @@
 				5ED8C8AB95187EBFC28EBE5F /* TelemetryBar.swift in Sources */,
 				1E8D83C78A07A0136418AAD7 /* TelemetryButtonStyle.swift in Sources */,
 				DA2722A704461B67A0292C3F /* TelemetrySegmentedControl.swift in Sources */,
+				4930933A892AE90EA69148F1 /* TelemetryToggleStyle.swift in Sources */,
 				80DA5F7875D3F89F5ADA7B6A /* Theme.swift in Sources */,
 				BEFB86D641CE864D44F6B4BA /* TimingTowerRow.swift in Sources */,
 				34B61AA6565501A88F5F02FA /* UsageDisplay.swift in Sources */,

@@ -24,7 +24,7 @@ struct MenuBarContentView: View {
                 .accessibilityLabel("Settings")
             }
             Rectangle()
-                .fill(Theme.racingRed)
+                .fill(Theme.accent)
                 .frame(height: 2)
 
             ClaudeAccountSection(

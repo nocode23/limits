@@ -19,7 +19,7 @@ struct TelemetrySegmentedControl<T: Hashable>: View {
                         .foregroundStyle(option.value == selection ? Theme.carbonBlack : Theme.textSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
-                        .background(option.value == selection ? Theme.racingRed : Theme.carbonBlack)
+                        .background(option.value == selection ? Theme.accent : Theme.carbonBlack)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(option.value == selection ? .isSelected : [])
