@@ -61,7 +61,9 @@ final class ClaudeUsageService {
         do {
             return try makeDecoder().decode(T.self, from: data)
         } catch let decodingError as DecodingError {
-            logger.error("Failed to decode response: \(String(describing: decodingError), privacy: .public)")
+            // `debugDescription` can echo fragments of the actual JSON payload,
+            // so this must stay private rather than land in the unredacted log.
+            logger.error("Failed to decode response: \(String(describing: decodingError), privacy: .private)")
             throw decodingError
         }
     }

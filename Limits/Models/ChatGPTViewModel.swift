@@ -10,7 +10,7 @@ final class ChatGPTViewModel {
     private(set) var errorMessage: String?
     var isShowingLogin = false
 
-    let chatGPTWebSession = ChatGPTWebSession()
+    let chatGPTWebSession: ChatGPTWebSession
     private let usageService: ChatGPTUsageService
     private let notificationService: NotificationService
     private let settings: AppSettings
@@ -29,6 +29,7 @@ final class ChatGPTViewModel {
     init(settings: AppSettings, notificationService: NotificationService) {
         self.settings = settings
         self.notificationService = notificationService
+        chatGPTWebSession = ChatGPTWebSession(persistent: settings.rememberSignIns)
         usageService = ChatGPTUsageService(session: chatGPTWebSession)
         Task {
             await restoreSession()
@@ -36,13 +37,27 @@ final class ChatGPTViewModel {
         }
         startPolling()
         settings.onPollingIntervalChange { [weak self] in self?.startPolling() }
+        settings.onRememberSignInsChange { [weak self] in
+            Task { await self?.handleRememberSignInsChange() }
+        }
     }
 
     deinit {
         pollingTask?.cancel()
     }
 
+    /// The running WKWebView stays bound to whichever store it was created
+    /// with, so this can't retroactively make an already-open session
+    /// ephemeral — a fresh, ephemeral session only takes effect after the
+    /// app restarts. What it can do immediately is stop leaving stale
+    /// persisted cookies sitting on disk once the user's said not to.
+    private func handleRememberSignInsChange() async {
+        guard !settings.rememberSignIns else { return }
+        await disconnect()
+    }
+
     private func restoreSession() async {
+        await chatGPTWebSession.removeLegacyWebsiteData()
         guard await chatGPTWebSession.hasStoredCookies() else {
             connectionState = .notConnected
             return
@@ -129,11 +144,13 @@ final class ChatGPTViewModel {
             errorMessage = "Login expired, please sign in again."
         } catch let error as DecodingError {
             guard !Task.isCancelled else { return }
-            logger.error("Usage response failed to decode: \(String(describing: error), privacy: .public)")
+            logger.error("Usage response failed to decode: \(String(describing: error), privacy: .private)")
             errorMessage = "ChatGPT's usage data looks different than expected — the app may need an update."
         } catch {
             guard !Task.isCancelled else { return }
-            logger.error("Usage fetch failed: \(error, privacy: .public)")
+            // `error`'s description can echo response content, so this stays
+            // private rather than landing in the unredacted log.
+            logger.error("Usage fetch failed: \(error, privacy: .private)")
             errorMessage = "Couldn't load usage data."
         }
     }

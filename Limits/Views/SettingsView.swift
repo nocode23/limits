@@ -40,6 +40,20 @@ struct SettingsView: View {
                 }
             }
 
+            SettingsSection(title: "PRIVACY") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle(isOn: rememberSignInsBinding) {
+                        Text("REMEMBER SIGN-INS")
+                            .placardStyle(size: 10)
+                    }
+                    .toggleStyle(.switch)
+                    .tint(Theme.racingRed)
+                    Text("Off signs you out now and keeps future sign-ins in memory only — takes full effect after restarting Limits.")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+
             SettingsSection(title: "CLAUDE ACCOUNT") {
                 accountRow(
                     state: claudeViewModel.connectionState,
@@ -128,6 +142,13 @@ struct SettingsView: View {
         Binding(
             get: { settings.displayStyle },
             set: { settings.displayStyle = $0 }
+        )
+    }
+
+    private var rememberSignInsBinding: Binding<Bool> {
+        Binding(
+            get: { settings.rememberSignIns },
+            set: { settings.rememberSignIns = $0 }
         )
     }
 }

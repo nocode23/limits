@@ -7,14 +7,16 @@ enum ChatGPTWebSessionError: Error {
     case timeout
 }
 
-/// Owns a single, persistent WKWebView for chatgpt.com — same approach as
-/// `ClaudeWebSession`, but chatgpt.com's backend API authenticates with a
-/// bearer access token rather than cookies alone. That token is fetched from
-/// `/api/auth/session`, which OpenAI's own response explicitly warns is as
-/// sensitive as a password. Both the token fetch and its use happen inside a
-/// single `callAsyncJavaScript` call, so the raw token only ever exists
-/// inside the web view's JS context — it never crosses into Swift code and
-/// is never persisted anywhere.
+/// Owns a single, persistent WKWebView for chatgpt.com, backed by a
+/// ChatGPT-specific website data store (not the store shared with
+/// `ClaudeWebSession`) — same approach as `ClaudeWebSession`, but
+/// chatgpt.com's backend API authenticates with a bearer access token rather
+/// than cookies alone. That token is fetched from `/api/auth/session`, which
+/// OpenAI's own response explicitly warns is as sensitive as a password.
+/// Both the token fetch and its use happen inside a single
+/// `callAsyncJavaScript` call, so the raw token only ever exists inside the
+/// web view's JS context — it never crosses into Swift code and is never
+/// persisted anywhere.
 @MainActor
 final class ChatGPTWebSession: NSObject {
     let webView: WKWebView
@@ -23,16 +25,42 @@ final class ChatGPTWebSession: NSObject {
     private var navigationContinuation: CheckedContinuation<Bool, Never>?
     private var loginObservation: NSKeyValueObservation?
     private var loginContinuation: CheckedContinuation<Void, Never>?
+    private var loginTimeoutTask: Task<Void, Never>?
 
     private static let navigationTimeout: Duration = .seconds(20)
     private static let fetchTimeout: Duration = .seconds(20)
+    private static let authenticationTimeout: Duration = .seconds(600)
+    /// A dedicated content world keeps the injected fetch script's JS
+    /// globals isolated from whatever chatgpt.com's own page scripts do —
+    /// running in `.page` would let a compromised or malicious page script
+    /// shadow those globals and intercept the bearer-token-bearing request.
+    private static let contentWorld = WKContentWorld.world(name: "com.nocode23.Limits.ChatGPT")
+    private static let persistentStoreIdentifier = UUID(uuidString: "C7DF6C8E-1209-45C2-92C4-AF0DCA2A0E31")!
+    /// Hosts the login flow is allowed to navigate to. chatgpt.com's SSO and
+    /// email-code flows redirect off-domain (e.g. to auth.openai.com) before
+    /// returning, so this can't be just chatgpt.com itself — but it must
+    /// stay a closed list, since the webview otherwise has no chrome or
+    /// address bar to warn the user if a redirect lands somewhere untrusted.
+    private static let allowedAuthenticationDomains = [
+        "chatgpt.com", "openai.com", "auth0.com",
+        "google.com", "googleusercontent.com",
+        "apple.com", "microsoft.com", "microsoftonline.com", "live.com"
+    ]
 
-    override init() {
+    /// `persistent: false` (the user's "remember sign-ins" setting turned
+    /// off) keeps cookies in memory only, via `.nonPersistent()` — nothing
+    /// is written to disk, and the session is gone as soon as this WKWebView
+    /// is deallocated.
+    init(persistent: Bool = true) {
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .default()
+        configuration.websiteDataStore = persistent
+            ? WKWebsiteDataStore(forIdentifier: Self.persistentStoreIdentifier)
+            : .nonPersistent()
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
+        webView.isInspectable = false
         webView.navigationDelegate = self
+        webView.uiDelegate = self
     }
 
     /// True while still mid-login: on chatgpt.com's own /auth page, on its
@@ -48,7 +76,22 @@ final class ChatGPTWebSession: NSObject {
 
     func hasStoredCookies() async -> Bool {
         let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
-        return cookies.contains { $0.domain.contains("chatgpt.com") }
+        return cookies.contains { Self.belongsToDomain($0.domain, expected: "chatgpt.com") }
+    }
+
+    /// Removes any session left behind in the store shared by all providers
+    /// before this class moved to a per-provider identified store. Keeping
+    /// that legacy copy around only adds exposure for no benefit.
+    func removeLegacyWebsiteData() async {
+        let dataStore = WKWebsiteDataStore.default()
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        let records = await dataStore.dataRecords(ofTypes: types)
+        let legacyRecords = records.filter {
+            let name = $0.displayName.lowercased()
+            return Self.belongsToDomain(name, expected: "chatgpt.com")
+                || Self.belongsToDomain(name, expected: "openai.com")
+        }
+        await dataStore.removeData(ofTypes: types, for: legacyRecords)
     }
 
     /// Loads a chatgpt.com path and waits for the navigation to settle.
@@ -89,6 +132,8 @@ final class ChatGPTWebSession: NSObject {
     func cancelPendingWaits() {
         navigationContinuation?.resume(returning: false)
         navigationContinuation = nil
+        loginTimeoutTask?.cancel()
+        loginTimeoutTask = nil
         loginObservation = nil
         loginContinuation?.resume()
         loginContinuation = nil
@@ -97,18 +142,36 @@ final class ChatGPTWebSession: NSObject {
     /// chatgpt.com is a single-page app: after a successful login it routes
     /// client-side, which never fires a `didFinish` navigation. Observing
     /// `url` via KVO catches that transition too.
+    ///
+    /// Bounded by a hard timeout independent of the UI: without it, a login
+    /// sheet left open on a stuck page would wait forever, since the only
+    /// other way out is the user dismissing the sheet themselves.
     func waitUntilAuthenticated() async {
         if !isOnLoginPage { return }
+        loginTimeoutTask?.cancel()
+        loginTimeoutTask = nil
         loginContinuation?.resume()
         loginContinuation = nil
         loginObservation = nil
 
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             loginContinuation = continuation
+            loginTimeoutTask = Task { [weak self] in
+                try? await Task.sleep(for: Self.authenticationTimeout)
+                guard !Task.isCancelled, let self, self.loginContinuation != nil else { return }
+                self.logger.error("Authentication timed out")
+                self.loginObservation = nil
+                let pending = self.loginContinuation
+                self.loginContinuation = nil
+                self.loginTimeoutTask = nil
+                pending?.resume()
+            }
             loginObservation = webView.observe(\.url, options: [.new]) { [weak self] _, _ in
                 MainActor.assumeIsolated {
                     guard let self, self.loginContinuation != nil else { return }
                     guard !self.isOnLoginPage else { return }
+                    self.loginTimeoutTask?.cancel()
+                    self.loginTimeoutTask = nil
                     self.loginObservation = nil
                     let pending = self.loginContinuation
                     self.loginContinuation = nil
@@ -143,7 +206,7 @@ final class ChatGPTWebSession: NSObject {
             var didRespond = false
             Task {
                 do {
-                    let value = try await webView.callAsyncJavaScript(functionBody, contentWorld: .page)
+                    let value = try await webView.callAsyncJavaScript(functionBody, contentWorld: Self.contentWorld)
                     guard !didRespond else { return }
                     didRespond = true
                     if let string = value as? String {
@@ -176,7 +239,11 @@ final class ChatGPTWebSession: NSObject {
         let dataStore = webView.configuration.websiteDataStore
         let types = WKWebsiteDataStore.allWebsiteDataTypes()
         let records = await dataStore.dataRecords(ofTypes: types)
-        let chatGPTRecords = records.filter { $0.displayName.contains("chatgpt.com") || $0.displayName.contains("openai.com") }
+        let chatGPTRecords = records.filter {
+            let name = $0.displayName.lowercased()
+            return Self.belongsToDomain(name, expected: "chatgpt.com")
+                || Self.belongsToDomain(name, expected: "openai.com")
+        }
         await dataStore.removeData(ofTypes: types, for: chatGPTRecords)
         logger.info("Cleared \(chatGPTRecords.count, privacy: .public) chatgpt.com website data records")
     }
@@ -219,9 +286,39 @@ final class ChatGPTWebSession: NSObject {
         let status: Int
         let body: String
     }
+
+    /// Suffix-safe domain match — `domain.contains("chatgpt.com")` would
+    /// also match an attacker-controlled host like `chatgpt.com.evil.test`.
+    static func belongsToDomain(_ domain: String, expected: String) -> Bool {
+        let normalized = domain.hasPrefix(".") ? String(domain.dropFirst()) : domain
+        return normalized == expected || normalized.hasSuffix(".\(expected)")
+    }
 }
 
 extension ChatGPTWebSession: WKNavigationDelegate {
+    /// The login webview has no chrome or address bar, so nothing else stops
+    /// a redirect (compromised ad, malicious iframe, open redirect) from
+    /// carrying the user to an untrusted domain inside what looks like the
+    /// chatgpt.com sign-in flow.
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction
+    ) async -> WKNavigationActionPolicy {
+        guard let url = navigationAction.request.url else { return .cancel }
+        if url.scheme == "about" { return .allow }
+        guard url.scheme == "https", let host = url.host?.lowercased() else {
+            logger.error("Blocked non-HTTPS authentication navigation")
+            return .cancel
+        }
+        guard Self.allowedAuthenticationDomains.contains(where: {
+            Self.belongsToDomain(host, expected: $0)
+        }) else {
+            logger.error("Blocked authentication navigation to an untrusted domain: \(host, privacy: .private)")
+            return .cancel
+        }
+        return .allow
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         navigationContinuation?.resume(returning: true)
         navigationContinuation = nil
@@ -237,5 +334,23 @@ extension ChatGPTWebSession: WKNavigationDelegate {
         logger.error("Provisional navigation failed: \(error.localizedDescription, privacy: .public)")
         navigationContinuation?.resume(returning: true)
         navigationContinuation = nil
+    }
+}
+
+extension ChatGPTWebSession: WKUIDelegate {
+    /// SSO popups (`window.open`) would otherwise open a second, chrome-less
+    /// WKWebView with none of the delegate/domain protection above. Loading
+    /// the request in the existing view instead keeps every navigation
+    /// subject to `decidePolicyFor`.
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        if navigationAction.targetFrame == nil {
+            webView.load(navigationAction.request)
+        }
+        return nil
     }
 }
