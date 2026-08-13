@@ -16,6 +16,7 @@ final class ChatGPTViewModel {
     private let settings: AppSettings
     private let logger = Logger(subsystem: "com.nocode23.Limits", category: "ChatGPTViewModel")
 
+    @ObservationIgnored
     private nonisolated(unsafe) var pollingTask: Task<Void, Never>?
     private var connectTask: Task<Void, Never>?
     private var fetchTask: Task<Void, Never>?

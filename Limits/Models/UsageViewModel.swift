@@ -18,6 +18,7 @@ final class UsageViewModel {
 
     // Task.cancel() is safe to call from any context; deinit itself is never
     // actor-isolated, so this property can't be MainActor-isolated either.
+    @ObservationIgnored
     private nonisolated(unsafe) var pollingTask: Task<Void, Never>?
     private var connectTask: Task<Void, Never>?
     private var fetchTask: Task<Void, Never>?
