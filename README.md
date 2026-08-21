@@ -4,6 +4,8 @@ A macOS menu bar app that shows how close your Claude and ChatGPT accounts are
 to their usage limits — 5-hour/weekly for Claude, primary/secondary rate-limit
 windows for ChatGPT.
 
+Website: [nocode23.com/limits](https://www.nocode23.com/limits/)
+
 ## Install
 
 Download the latest `Limits.zip` from
