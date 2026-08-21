@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		016C26D3B902156D2255B590 /* ChatGPTUsageSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D1B44E13AF0ACAB90CFECA1 /* ChatGPTUsageSnapshot.swift */; };
+		A4A313D5D0A1FF05E2E0F598 /* MeterDisplayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C216481F9217586DF9CDE0EC /* MeterDisplayState.swift */; };
+		C2BB75FFB40FCB0FE0DA5F19 /* DockIconController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87065853CF84A4E6481DF8DB /* DockIconController.swift */; };
+		019ECF46D7DB23036A7AB8F7 /* DockIconStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75456B9A494D6D3E1FC1FA3F /* DockIconStatusView.swift */; };
 		046C5038544122A4BA3D48DA /* UsageSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3101CE16DBCBCED397D430 /* UsageSnapshot.swift */; };
 		073827121F9FF8E754E2018C /* ClaudeAccountSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B6471E9F1BF4A25C52F590 /* ClaudeAccountSection.swift */; };
 		0DBE10831C2DEA9E9D9DFA52 /* SettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F9DB408640C99B904D1ED3F /* SettingsSection.swift */; };
@@ -71,6 +74,9 @@
 
 /* Begin PBXFileReference section */
 		01495476378E953C42A1EDFE /* ChatGPTAccountSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTAccountSection.swift; sourceTree = "<group>"; };
+		C216481F9217586DF9CDE0EC /* MeterDisplayState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterDisplayState.swift; sourceTree = "<group>"; };
+		87065853CF84A4E6481DF8DB /* DockIconController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockIconController.swift; sourceTree = "<group>"; };
+		75456B9A494D6D3E1FC1FA3F /* DockIconStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockIconStatusView.swift; sourceTree = "<group>"; };
 		01E80C540030956D3B5C590C /* DisplayStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayStyle.swift; sourceTree = "<group>"; };
 		04F11C4F3A1DE23D4005C97E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		1181A8771AA10431A244AEA1 /* ISO8601Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISO8601Tests.swift; sourceTree = "<group>"; };
@@ -197,6 +203,8 @@
 			isa = PBXGroup;
 			children = (
 				A7B0DCBFA9A2069E0C68E6E4 /* LimitsApp.swift */,
+				87065853CF84A4E6481DF8DB /* DockIconController.swift */,
+				75456B9A494D6D3E1FC1FA3F /* DockIconStatusView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -226,6 +234,7 @@
 				01E80C540030956D3B5C590C /* DisplayStyle.swift */,
 				B42E2419FFFA182D49D91C76 /* ISO8601.swift */,
 				7521A6CD097FD57F0CAD986F /* MenuBarDisplayMode.swift */,
+				C216481F9217586DF9CDE0EC /* MeterDisplayState.swift */,
 				3D1EE0EDF994AB6128A72261 /* MenuBarProvider.swift */,
 				E76B36CD6E70D6316A7D8B52 /* NotificationThreshold.swift */,
 				99A42D22629CFA6A23D8A60C /* UsageResponse.swift */,
@@ -375,6 +384,8 @@
 				76FE37BD383D01DE16EFC059 /* ContentView.swift in Sources */,
 				22E28B4D12C7D0CDCE392D6D /* CountdownText.swift in Sources */,
 				8771C802DD95064390D150E1 /* DisplayStyle.swift in Sources */,
+				C2BB75FFB40FCB0FE0DA5F19 /* DockIconController.swift in Sources */,
+				019ECF46D7DB23036A7AB8F7 /* DockIconStatusView.swift in Sources */,
 				919B5FF667BA8DAE9CD72150 /* Formatters.swift in Sources */,
 				4CEBA7CE55E9010E0D1ACB28 /* GaugeDialRow.swift in Sources */,
 				94E2B328DB07A352F21FC454 /* HUDUsageRow.swift in Sources */,
@@ -384,6 +395,7 @@
 				1C634F6861CCC815D5D3B0FD /* MenuBarDisplayMode.swift in Sources */,
 				9CFE94D6E8E258FBB5EA079B /* MenuBarLabelView.swift in Sources */,
 				154B46654966F660BAE10172 /* MenuBarProvider.swift in Sources */,
+				A4A313D5D0A1FF05E2E0F598 /* MeterDisplayState.swift in Sources */,
 				ACC0A394E39623C39C7C141A /* NotificationService.swift in Sources */,
 				6C2FFE127FA5EF67AAC942CE /* NotificationThreshold.swift in Sources */,
 				BFE2E9F22FB595DB40D1D3C6 /* PitBoardRow.swift in Sources */,

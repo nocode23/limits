@@ -18,7 +18,7 @@ struct MenuBarLabelView: View {
                     HStack(alignment: .bottom, spacing: 1.5) {
                         ForEach(0..<barCount, id: \.self) { index in
                             RoundedRectangle(cornerRadius: 0.5)
-                                .fill(color(for: index, percent: percent))
+                                .fill(meterState.barColor(at: index))
                                 .frame(width: 2.5, height: 4 + CGFloat(index) * 2)
                         }
                     }
@@ -32,6 +32,13 @@ struct MenuBarLabelView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
+        .task(id: meterState) {
+            await DockIconController.shared.update(meterState)
+        }
+    }
+
+    private var meterState: MeterDisplayState {
+        MeterDisplayState(percent: displayedPercent)
     }
 
     private var accessibilityDescription: String {
@@ -67,10 +74,5 @@ struct MenuBarLabelView: View {
     /// session/weekly toggle that could point at an empty slot.
     private var chatGPTWindow: ChatGPTUsageSnapshot.Window? {
         chatGPTViewModel.snapshot?.primary ?? chatGPTViewModel.snapshot?.secondary
-    }
-
-    private func color(for index: Int, percent: Int) -> Color {
-        let threshold = (index + 1) * 20
-        return percent >= threshold ? Theme.flagColor(for: percent) : Color.secondary.opacity(0.3)
     }
 }
