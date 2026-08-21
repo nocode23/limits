@@ -4,6 +4,29 @@ A macOS menu bar app that shows how close your Claude and ChatGPT accounts are
 to their usage limits — 5-hour/weekly for Claude, primary/secondary rate-limit
 windows for ChatGPT.
 
+## Install
+
+Download the latest `Limits.zip` from
+[Releases](https://github.com/nocode23/limits/releases), unzip, and drag
+`Limits.app` to your Applications folder. It's signed and notarized
+(Developer ID, Direct Distribution), so it launches without a Gatekeeper
+warning. Requires macOS 14 (Sonoma) or later.
+
+## Usage
+
+Limits sits in the menu bar and shows a live percentage; the same status is
+mirrored on the Dock icon. Click the menu bar icon and sign in to Claude
+and/or ChatGPT — this opens the provider's real login page inside the app,
+nothing is entered anywhere else. Once signed in, usage refreshes
+automatically (every 5 minutes by default) and you get a local notification
+each time you cross a 20% usage step.
+
+In Settings you can pick which provider's number shows in the menu bar/Dock,
+switch Claude between its session and weekly window, adjust the polling
+interval, and turn off "remember sign-ins" if you'd rather log in fresh every
+launch instead of staying signed in (see [Where session data
+lives](#where-session-data-lives)).
+
 ## How it works
 
 Claude and ChatGPT don't offer a public API for account usage data. Instead,
@@ -32,13 +55,16 @@ app may need an update"* rather than crashing.
 
 ## Where session data lives
 
-Each `WKWebView` uses `WKWebViewConfiguration.websiteDataStore = .default()`
-— the same on-disk, persistent store Safari/WebKit apps normally use — so
-login survives app relaunches exactly like a real browser tab would. Limits
-keeps no separate copy of cookies or tokens anywhere; there's no Keychain
-entry, no UserDefaults token, nothing written by the app itself. Disconnecting
-an account (`ClaudeWebSession.disconnect()` / `ChatGPTWebSession.disconnect()`)
-clears that WebKit data store for the provider's domain(s).
+By default, each `WKWebView` uses `WKWebViewConfiguration.websiteDataStore =
+.default()` — the same on-disk, persistent store Safari/WebKit apps normally
+use — so login survives app relaunches exactly like a real browser tab would.
+Turning off "remember sign-ins" in Settings switches that provider's web view
+to `.nonPersistent()` instead: cookies live in memory only, and signing back
+in is required after every relaunch. Either way, Limits keeps no separate
+copy of cookies or tokens anywhere itself; there's no Keychain entry, no
+UserDefaults token, nothing app-managed. Disconnecting an account
+(`ClaudeWebSession.disconnect()` / `ChatGPTWebSession.disconnect()`) clears
+that WebKit data store for the provider's domain(s).
 
 The only things Limits persists itself (via `UserDefaults`, declared in
 `PrivacyInfo.xcprivacy`) are display preferences: polling interval, menu bar
