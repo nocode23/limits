@@ -85,8 +85,10 @@ xcodebuild -scheme Limits -configuration Debug build -destination 'platform=macO
 xcodebuild -scheme Limits -configuration Debug test  -destination 'platform=macOS'
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same build+test on every push/PR,
-ad-hoc signed since there's no shared signing identity on the runner.
+No CI currently — `.github/workflows/ci.yml` was dropped because the `gh`
+token used to push this repo lacks the `workflow` scope GitHub requires to
+accept commits touching `.github/workflows/`. To restore it: `gh auth refresh
+-s workflow`, then re-add a workflow running the build/test commands above.
 
 ## Requirements
 
@@ -95,13 +97,29 @@ ad-hoc signed since there's no shared signing identity on the runner.
 
 ## Distribution
 
-Not currently distributed. If that changes:
+Distributed outside the App Store as a notarized, Developer ID–signed zip
+attached to [GitHub Releases](https://github.com/nocode23/limits/releases)
+(current: v1.1). App Store distribution isn't set up, though sandbox is
+already mandatory and in place and no private APIs are used, so it's an
+option later.
 
-- **App Store**: sandbox is already mandatory and in place; no private APIs
-  are used. Bump `MARKETING_VERSION` (semver) and `CURRENT_PROJECT_VERSION`
-  in `project.yml` before archiving.
-- **Outside the App Store**: the app would need to be notarized (hardened
-  runtime is already on) after archiving via Xcode Organizer.
+To cut a release:
+
+1. Bump `MARKETING_VERSION` (semver) and `CURRENT_PROJECT_VERSION` in
+   `project.yml`, regenerate (`xcodegen generate`), commit.
+
+   > `xcodegen generate` also rewrites every file's auto-assigned ID and can
+   > reset `LastUpgradeCheck`/`LastUpgradeVersion` to whatever Xcode version
+   > shipped with your installed XcodeGen — diff `project.pbxproj` before
+   > committing and hand-revert those two fields if they moved backwards.
+
+2. In Xcode: `Product ▸ Archive`, then in the Organizer, **Distribute App ▸
+   Direct Distribution** (uses the `DEVELOPMENT_TEAM` already set in
+   `project.yml`) — this signs with the Developer ID Application certificate
+   and submits for notarization.
+3. Zip the exported `Limits.app`: `ditto -c -k --keepParent Limits.app
+   Limits.zip`.
+4. `gh release create vX.Y Limits.zip --title "Limits X.Y" --notes "..."`
 
 Given the undocumented-API dependency above, any release should be treated as
 liable to break without warning if either provider changes their web app.
