@@ -17,7 +17,7 @@ s oběma providery.
 3. Jak to funguje (krátké technické vysvětlení + upozornění na křehkost)
 4. Privacy (plný text níže)
 5. Stažení / požadavky
-6. Patička (verze, odkaz na GitHub pokud bude veřejný)
+6. Patička (verze, odkaz na GitHub: https://github.com/nocode23/limits)
 
 ---
 
@@ -99,7 +99,7 @@ jinak, než se čekalo" místo aby spadla.
 - macOS 14 nebo novější
 - Appka je podepsaná Developer ID a notarizovaná Apple (Direct
   Distribution) — po stažení se spustí bez varování Gatekeeperu
-- Aktuální verze: [doplnit dle `MARKETING_VERSION` v `project.yml`]
+- Aktuální verze: 1.1
 
 ## Poznámky k tónu webu
 
